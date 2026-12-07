@@ -9,8 +9,8 @@ import { AdminKpiComponent, AdminKpiTone } from './admin-kpi.component';
     <dl>
       <div
         app-admin-kpi
-        icon="report"
-        label="Mensajes en DLQ"
+        icon="block"
+        label="Cupo agotado hoy"
         [value]="value()"
         [tone]="tone()"
         placeholder="Consultando…"
@@ -38,7 +38,7 @@ describe('AdminKpiComponent', () => {
     expect(tile.tagName).toBe('DIV');
     expect(Array.from(tile.children, (child) => child.tagName)).toEqual(['DT', 'DD']);
     expect(tile.querySelector('dt .kpi__icon')?.getAttribute('aria-hidden')).toBe('true');
-    expect(tile.querySelector('dt')?.lastChild?.textContent?.trim()).toBe('Mensajes en DLQ');
+    expect(tile.querySelector('dt')?.lastChild?.textContent?.trim()).toBe('Cupo agotado hoy');
     expect(tile.querySelector('dd')?.textContent?.trim()).toBe('3');
   });
 

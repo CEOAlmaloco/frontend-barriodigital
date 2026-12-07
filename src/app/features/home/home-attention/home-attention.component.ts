@@ -4,8 +4,6 @@ import { MatIcon } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 
 import { CatalogService } from '../../../core/catalog/catalog.service';
-import { MqAdminService } from '../../../core/mq/mq-admin.service';
-import { isLikelyDlq } from '../../../core/mq/mq-admin.models';
 import { loadedResource } from '../../../shared/utils/loaded-resource';
 import { blockView, readyData } from '../home-block-view';
 
@@ -22,8 +20,8 @@ function namesLabel(names: string[]): string {
 }
 
 /**
- * Excepciones que el Admin resuelve desde Administración. Cada fuente carga y falla por separado; el bloque
- * no aparece mientras carga ni cuando no hay nada que atender.
+ * Excepciones que el Admin resuelve desde Administración. El bloque no aparece mientras carga ni cuando no
+ * hay nada que atender.
  */
 @Component({
   selector: 'app-home-attention',
@@ -34,19 +32,15 @@ function namesLabel(names: string[]): string {
 })
 export class HomeAttentionComponent {
   private readonly catalogService = inject(CatalogService);
-  private readonly mq = inject(MqAdminService);
 
   protected readonly catalog = loadedResource({
     key: 0,
     load: () => this.catalogService.getProcedures(),
   });
-  protected readonly queues = loadedResource({ key: 0, load: () => this.mq.listQueues() });
 
   private readonly catalogView = computed(() => blockView(this.catalog.state(), 0));
-  private readonly queuesView = computed(() => blockView(this.queues.state(), 0));
 
   protected readonly catalogFailed = computed(() => this.catalogView().status === 'error');
-  protected readonly queuesFailed = computed(() => this.queuesView().status === 'error');
 
   /** Solo los tipos activos: uno inactivo no recibe trámites aunque no tenga cupo. */
   protected readonly exhausted = computed(() =>
@@ -56,20 +50,7 @@ export class HomeAttentionComponent {
       )
       .map((type) => type.label),
   );
-  protected readonly dlq = computed(() => {
-    const dlqs = (readyData(this.queuesView()) ?? []).filter(
-      (queue) => isLikelyDlq(queue) && queue.messages > 0,
-    );
-    return { queues: dlqs.length, messages: dlqs.reduce((sum, queue) => sum + queue.messages, 0) };
-  });
-
-  protected readonly visible = computed(
-    () =>
-      this.exhausted().length > 0 ||
-      this.dlq().messages > 0 ||
-      this.catalogFailed() ||
-      this.queuesFailed(),
-  );
+  protected readonly visible = computed(() => this.exhausted().length > 0 || this.catalogFailed());
 
   protected readonly quotaText = computed(() => {
     const names = this.exhausted();
@@ -77,25 +58,18 @@ export class HomeAttentionComponent {
       ? `${names[0]} agotó su cupo diario.`
       : `${names.length} tipos agotaron su cupo diario: ${namesLabel(names)}.`;
   });
-  protected readonly dlqText = computed(() => {
-    const { queues, messages } = this.dlq();
-    const count = messages === 1 ? '1 mensaje sin procesar' : `${messages} mensajes sin procesar`;
-    return `${count} en ${queues === 1 ? 'una DLQ' : `${queues} DLQ`} de RabbitMQ.`;
-  });
-
   constructor() {
     this.catalog.setKey(0);
-    this.queues.setKey(0);
   }
 
-  protected isRetrying(source: 'catalog' | 'queues'): boolean {
-    const view = source === 'catalog' ? this.catalogView() : this.queuesView();
+  protected isRetrying(): boolean {
+    const view = this.catalogView();
     return view.status === 'error' && view.retrying;
   }
 
-  protected retry(source: 'catalog' | 'queues'): void {
-    if (!this.isRetrying(source)) {
-      (source === 'catalog' ? this.catalog : this.queues).refresh();
+  protected retry(): void {
+    if (!this.isRetrying()) {
+      this.catalog.refresh();
     }
   }
 }

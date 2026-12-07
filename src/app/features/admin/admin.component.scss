@@ -1,7 +1,7 @@
 @use 'tokens' as *;
 @use './admin-section';
 
-// Las tablas de mensajería suman columnas: mismo ancho que el listado de trámites del personal
+// Mismo ancho que el listado de trámites del personal
 $content-max-width: 1440px;
 
 .admin {
@@ -27,19 +27,4 @@ $content-max-width: 1440px;
 .admin__subtitle {
   margin: 0;
   color: var(--bd-text-muted);
-}
-
-.admin__tabs {
-  --mat-tab-container-height: #{$size-touch-target + 4px};
-  min-width: 0;
-
-  mat-icon {
-    margin-inline-end: $space-2;
-  }
-}
-
-.admin__panel {
-  display: block;
-  min-width: 0;
-  padding-top: $space-2;
 }
