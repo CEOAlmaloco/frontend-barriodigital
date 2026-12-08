@@ -34,18 +34,13 @@
 }
 
 // Sin tono (fuente que no respondió): superficie con borde visible, sobre el fondo gris de la página
-.attention__item:not(.attention__item--accent, .attention__item--error) {
+.attention__item:not(.attention__item--accent) {
   border-color: var(--bd-border);
 }
 
 .attention__item--accent {
   --item-color: var(--bd-accent-text);
   --item-container: var(--bd-accent-container);
-}
-
-.attention__item--error {
-  --item-color: var(--bd-error);
-  --item-container: var(--bd-error-container);
 }
 
 .attention__icon {

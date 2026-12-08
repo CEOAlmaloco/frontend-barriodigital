@@ -1,4 +1,4 @@
-// Estructura común de Catálogo, RabbitMQ y Kafka. Sigue las superficies del listado de trámites.
+// Estructura de la sección de Catálogo. Sigue las superficies del listado de trámites.
 @use 'tokens' as *;
 
 .admin-section {
@@ -36,19 +36,10 @@
   }
 }
 
-.admin-section__lead,
-.admin-section__fresh {
-  margin: 0;
-  color: var(--bd-text-muted);
-}
-
 .admin-section__lead {
   max-width: $measure-body;
-}
-
-.admin-section__fresh {
-  font-size: calc(#{$font-body-sm} * var(--bd-text-scale, 1));
-  font-variant-numeric: tabular-nums;
+  margin: 0;
+  color: var(--bd-text-muted);
 }
 
 .admin-section__actions {
@@ -318,11 +309,6 @@
 .admin-section__name {
   font-weight: $font-weight-medium;
   overflow-wrap: anywhere;
-
-  + .admin-badge,
-  + .admin-badges {
-    margin-inline-start: $space-2;
-  }
 }
 
 .admin-section__muted {
@@ -330,24 +316,6 @@
   color: var(--bd-text-muted);
   font-size: calc(#{$font-body-sm} * var(--bd-text-scale, 1));
   overflow-wrap: anywhere;
-}
-
-.admin-section__mono {
-  font-family: ui-monospace, monospace;
-  font-size: $font-body-sm;
-}
-
-// Supera al hover global del botón primario, que lo llevaría a --bd-primary-dark
-.admin-button--danger.mat-mdc-unelevated-button:not(:disabled),
-.admin-button--danger.mat-mdc-unelevated-button:not(:disabled):hover {
-  --mat-button-filled-container-color: var(--bd-error);
-  --mat-button-filled-label-text-color: var(--bd-surface);
-}
-
-// Acción destructiva dentro de un mat-menu (overlay fuera del componente)
-.admin-menu__danger {
-  --mat-menu-item-label-text-color: var(--bd-error);
-  --mat-menu-item-icon-color: var(--bd-error);
 }
 
 .admin-badge {
@@ -368,23 +336,7 @@
   color: var(--bd-success);
 }
 
-.admin-badge--error {
-  background-color: var(--bd-error-container);
-  color: var(--bd-error);
-}
-
-.admin-badge--accent {
-  background-color: var(--bd-accent-container);
-  color: var(--bd-accent-text);
-}
-
 .admin-badge--primary {
   background-color: var(--bd-primary-container);
   color: var(--bd-primary-dark);
-}
-
-.admin-badges {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: $space-1;
 }

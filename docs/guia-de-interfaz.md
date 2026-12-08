@@ -33,7 +33,7 @@ El color comunica jerarquía o significado. Si no comunica nada, el elemento que
 | Secundario | `--bd-secondary`, `--bd-secondary-container`                  | Información de apoyo que debe distinguirse del primario sin competir con él      | Métricas de apoyo de un resumen, estado «En terreno», ubicación, indicador «en vivo» |
 | Acento     | `--bd-accent`, `--bd-accent-text`, `--bd-accent-container`    | Aviso informativo: algo que conviene revisar, sin ser un error                   | Datos desactualizados, cupo agotado, plazo por vencer, retraso de consumo            |
 | Éxito      | `--bd-success`, `--bd-success-container`                      | Resultado o estado correcto                                                      | Tipo activo, réplicas sincronizadas, operación completada                            |
-| Error      | `--bd-error`, `--bd-error-container`                          | Falla, bloqueo o acción destructiva                                              | Servicio caído, mensajes en DLQ, «Eliminar»                                          |
+| Error      | `--bd-error`, `--bd-error-container`                          | Falla, bloqueo o acción destructiva                                              | Servicio caído, error de validación, «Eliminar»                                      |
 | Neutro     | `--bd-text-muted`, `--bd-background`, `--bd-border`           | Sin valor o sin novedad; texto de apoyo                                          | Indicador en 0, «Sin plazo», etiquetas de campo                                      |
 
 Reglas:
@@ -95,7 +95,7 @@ Referencias: indicadores del mapa (`report-map-summary`), de Reportes (`report-k
 - **Búsqueda** con `mat-form-field`, ícono de búsqueda, `mat-label` y botón para borrar con nombre accesible.
 - **Filtros excluyentes** con `mat-button-toggle-group`. Si hay más opciones, `mat-select` dentro de un panel de filtros (ver `request-list-filters`).
 - **Contador de resultados** con `role="status"` y singular o plural correcto.
-- **Estado en la URL** cuando se quiere compartir o recargar sin perderlo: filtros, pestaña o vista (`?section=`, `?range=`, `?view=`). Un valor inválido se descarta.
+- **Estado en la URL** cuando se quiere compartir o recargar sin perderlo: filtros, pestaña o vista (`?range=`, `?view=`, `?assignee=`). Un valor inválido se descarta.
 
 ### Listados y acciones
 
@@ -152,7 +152,7 @@ Cada vista y cada fuente de datos cubren todos sus estados, y cada fuente falla 
 - **Un mensaje de error dice qué pasó y qué hacer,** sin culpar a la persona ni exponer detalles técnicos internos.
 - **Términos técnicos** en español cuando existe uno claro («grupos de consumo», «mensajes en espera»). Siglas establecidas (DLQ, DLT, TTL) se mantienen.
 - **Singular y plural correctos** («1 cola», «2 colas»).
-- **Etiquetas de botones** con verbo en infinitivo («Reintentar», «Vaciar cola»). Si el contexto no basta, el nombre accesible lo completa: «Editar Bache en calle (bache)».
+- **Etiquetas de botones** con verbo en infinitivo («Reintentar», «Limpiar búsqueda y filtro»). Si el contexto no basta, el nombre accesible lo completa: «Editar Bache en calle (bache)».
 
 ## 9. Accesibilidad
 
@@ -213,7 +213,7 @@ Animaciones y transiciones solo como respuesta a una acción u orientación (un 
 
 ### Convenciones
 
-- **Nombres en inglés:** componentes, clases, archivos, campos, rutas de API y parámetros de URL con sus valores (`?section=catalog`, `?show=dlq`, `?view=list`).
+- **Nombres en inglés:** componentes, clases, archivos, campos, rutas de API y parámetros de URL con sus valores (`?view=list`, `?assignee=me`, `?open=true`).
 - **En español:** rutas de la interfaz (`/tramites`, `/administracion`), valores de enums de dominio en mayúsculas (`EN_TERRENO`, también como valor de un parámetro: `?status=EN_TERRENO`) y textos visibles.
 - **Comentarios** breves y solo para lo que el código no explica: una restricción, una decisión o un caso borde.
 - **Prettier** en archivos nuevos. En archivos existentes se respeta su formato, sin reformatear carpetas completas.
