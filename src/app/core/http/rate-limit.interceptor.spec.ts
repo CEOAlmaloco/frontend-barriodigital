@@ -25,7 +25,7 @@ describe('rateLimitInterceptor', () => {
 
   afterEach(() => controller.verify());
 
-  it('en 429 explica cuándo reintentar según Retry-After y deja pasar el error', () => {
+  it('en 429 explica cuándo reintentar según Retry-After y deja pasar el error', async () => {
     let status = 0;
     http.get('/api/requests').subscribe({ error: (error) => (status = error.status) });
 
@@ -34,22 +34,23 @@ describe('rateLimitInterceptor', () => {
       .flush('', { status: 429, statusText: 'Too Many Requests', headers: new HttpHeaders({ 'Retry-After': '42' }) });
 
     expect(status).toBe(429);
-    expect(open).toHaveBeenCalledWith(rateLimitMessage(42), 'Cerrar', { duration: 10_000 });
+    await vi.waitFor(() => expect(open).toHaveBeenCalledWith(rateLimitMessage(42), 'Cerrar', { duration: 10_000 }));
   });
 
-  it('sin Retry-After legible usa la ventana de un minuto', () => {
+  it('sin Retry-After legible usa la ventana de un minuto', async () => {
     http.get('/api/requests').subscribe({ error: () => undefined });
 
     controller.expectOne('/api/requests').flush('', { status: 429, statusText: 'Too Many Requests' });
 
-    expect(open).toHaveBeenCalledWith(rateLimitMessage(60), 'Cerrar', { duration: 10_000 });
+    await vi.waitFor(() => expect(open).toHaveBeenCalledWith(rateLimitMessage(60), 'Cerrar', { duration: 10_000 }));
   });
 
-  it('no avisa en otros errores', () => {
+  it('no avisa en otros errores', async () => {
     http.get('/api/requests').subscribe({ error: () => undefined });
 
     controller.expectOne('/api/requests').flush('', { status: 503, statusText: 'Service Unavailable' });
 
+    await new Promise((resolve) => setTimeout(resolve, 20));
     expect(open).not.toHaveBeenCalled();
   });
 
