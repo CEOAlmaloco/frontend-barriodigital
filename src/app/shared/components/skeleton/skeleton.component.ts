@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
-/** Silueta de un bloque de reportes mientras llega su fuente. La región que lo contiene marca aria-busy. */
+/** Silueta de un bloque mientras llega su fuente. La región que lo contiene marca aria-busy. */
 @Component({
-  selector: 'app-report-skeleton',
+  selector: 'app-skeleton',
   template: `
     @switch (shape()) {
       @case ('tile') {
@@ -22,11 +22,11 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
       }
     }
   `,
-  styleUrl: './report-skeleton.component.scss',
+  styleUrl: './skeleton.component.scss',
   host: { 'aria-hidden': 'true' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ReportSkeletonComponent {
+export class SkeletonComponent {
   readonly shape = input<'tile' | 'chart' | 'list'>('list');
 
   protected readonly listWidths = [90, 72, 58, 44, 30];

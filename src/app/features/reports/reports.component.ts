@@ -23,6 +23,10 @@ import {
   ReportTopProcedures,
   isReportRange,
 } from '../../shared/models/report.model';
+import { NoticeComponent } from '../../shared/components/notice/notice.component';
+import { SkeletonComponent } from '../../shared/components/skeleton/skeleton.component';
+import { StateComponent } from '../../shared/components/state/state.component';
+import { failureCopy } from '../../shared/utils/failure-copy';
 import { FailureKind, failureKind } from '../../shared/utils/http-failure';
 import {
   POLL_INTERVAL_MS,
@@ -33,7 +37,6 @@ import { REQUEST_STATUS_VIEW } from '../requests/requests.constants';
 import { RANGE_LABELS, RANGE_PHRASES, formatClock } from './report-format';
 import { ReportKpiTilesComponent } from './report-kpi-tiles/report-kpi-tiles.component';
 import { RankingItem, ReportRankingComponent } from './report-ranking/report-ranking.component';
-import { ReportSkeletonComponent } from './report-skeleton/report-skeleton.component';
 import { ReportFreshness, ReportToolbarComponent } from './report-toolbar/report-toolbar.component';
 import { ReportTrendChartComponent } from './report-trend-chart/report-trend-chart.component';
 
@@ -64,11 +67,13 @@ function sourceView<T>(resource: PolledResource<ReportRange, T>): SourceView<T> 
   imports: [
     MatButton,
     MatIcon,
+    NoticeComponent,
     ReportKpiTilesComponent,
     ReportRankingComponent,
-    ReportSkeletonComponent,
     ReportToolbarComponent,
     ReportTrendChartComponent,
+    SkeletonComponent,
+    StateComponent,
   ],
   templateUrl: './reports.component.html',
   styleUrl: './reports.component.scss',
@@ -114,7 +119,19 @@ export class ReportsComponent {
       return null;
     }
     if (kpis.kind === 'forbidden' || top.kind === 'forbidden') return 'forbidden';
+    if (kpis.kind === 'offline' && top.kind === 'offline') return 'offline';
     return kpis.kind === 'unavailable' && top.kind === 'unavailable' ? 'unavailable' : 'generic';
+  });
+  protected readonly pageFailureCopy = computed(() => {
+    const kind = this.pageFailure();
+    return kind
+      ? failureCopy(kind, {
+          unavailable: 'Los reportes no están disponibles',
+          unavailableMessage: `El servicio de reportes no responde. ${this.retryHint()}`,
+          forbidden: 'No tienes acceso a los reportes',
+          generic: 'No pudimos cargar los reportes',
+        })
+      : null;
   });
   protected readonly retrying = computed(() =>
     this.sources.some((source) => source.state().loading),

@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { MatIcon } from '@angular/material/icon';
 import { MatTooltip } from '@angular/material/tooltip';
 
+import { StatusBadgeComponent } from '../../../shared/components/status-badge/status-badge.component';
 import { SlaStatus } from '../../../shared/models/report.model';
 import { SLA_STATUS_VIEW } from '../requests.constants';
 
@@ -11,18 +11,13 @@ import { SLA_STATUS_VIEW } from '../requests.constants';
  */
 @Component({
   selector: 'app-sla-status-badge',
-  imports: [MatIcon, MatTooltip],
+  imports: [MatTooltip, StatusBadgeComponent],
   template: `
     @if (view(); as view) {
-      <span class="sla sla--{{ view.tone }}">
-        @if (view.icon) {
-          <mat-icon aria-hidden="true">{{ view.icon }}</mat-icon>
-        }
-        {{ view.label }}
-      </span>
+      <app-status-badge [label]="view.label" [tone]="view.tone" [icon]="view.icon" />
     } @else {
       <span
-        class="sla sla--unknown"
+        class="sla--unknown"
         role="img"
         aria-label="Sin información de plazo"
         matTooltip="Sin información de plazo"
@@ -30,7 +25,17 @@ import { SLA_STATUS_VIEW } from '../requests.constants';
       >
     }
   `,
-  styleUrl: './sla-status-badge.component.scss',
+  styles: `
+    :host {
+      display: inline-flex;
+    }
+
+    .sla--unknown {
+      padding-inline: 4px;
+      color: var(--bd-text-muted);
+      cursor: help;
+    }
+  `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SlaStatusBadgeComponent {

@@ -32,8 +32,8 @@ El color comunica jerarquía o significado. Si no comunica nada, el elemento que
 | Primario   | `--bd-primary`, `--bd-primary-dark`, `--bd-primary-container` | Identidad de la marca, acción principal y el elemento más importante de un grupo | Botón principal, pestaña activa, total principal de un resumen, enlaces              |
 | Secundario | `--bd-secondary`, `--bd-secondary-container`                  | Información de apoyo que debe distinguirse del primario sin competir con él      | Métricas de apoyo de un resumen, estado «En terreno», ubicación, indicador «en vivo» |
 | Acento     | `--bd-accent`, `--bd-accent-text`, `--bd-accent-container`    | Aviso informativo: algo que conviene revisar, sin ser un error                   | Datos desactualizados, cupo agotado, plazo por vencer, retraso de consumo            |
-| Éxito      | `--bd-success`, `--bd-success-container`                      | Resultado o estado correcto                                                      | Tipo activo, réplicas sincronizadas, operación completada                            |
-| Error      | `--bd-error`, `--bd-error-container`                          | Falla, bloqueo o acción destructiva                                              | Servicio caído, error de validación, «Eliminar»                                      |
+| Éxito      | `--bd-success`, `--bd-success-text`, `--bd-success-container` | Resultado o estado correcto                                                      | Tipo activo, réplicas sincronizadas, operación completada                            |
+| Error      | `--bd-error`, `--bd-error-text`, `--bd-error-container`       | Falla, bloqueo o acción destructiva                                              | Servicio caído, error de validación, «Eliminar»                                      |
 | Neutro     | `--bd-text-muted`, `--bd-background`, `--bd-border`           | Sin valor o sin novedad; texto de apoyo                                          | Indicador en 0, «Sin plazo», etiquetas de campo                                      |
 
 Reglas:
@@ -43,6 +43,7 @@ Reglas:
 - **Tono según el valor.** Si un elemento existe para llamar la atención (un indicador, una insignia de estado), lleva su tono solo cuando hay algo que mostrar; en 0 o sin dato queda neutro.
 - **Pocos acentos por vista.** Si todo tiene color, nada destaca.
 - **Fondos tintados con las variables `-container`**, nunca con opacidades calculadas a mano.
+- **Texto sobre un fondo `-container`** con la variable `-text` del rol (acento, éxito, error): el color base no llega a 4,5:1 sobre su propio fondo tintado.
 - El gris neutro indica ausencia o reposo. No se usa en controles activos, porque se lee como deshabilitado.
 
 ## 4. Superficies y elevación
@@ -77,7 +78,7 @@ Reglas:
 
 ### Encabezados
 
-- **Página:** `h1` y una línea que dice para qué sirve, sin repetir el título.
+- **Página:** `app-page-header`, con el único `h1`, una línea que dice para qué sirve, sin repetir el título, y las acciones de la página como contenido. `focus()` lleva el foco al título al cambiar de vista.
 - **Sección:** `h2`, descripción breve y, a la derecha, las acciones de la sección. «Actualizar» es un botón de ícono con tooltip y nombre accesible, y la acción principal un botón relleno. Si los datos se consultan a demanda, se muestra «Actualizado a las HH:MM».
 
 ### Resúmenes e indicadores
@@ -93,19 +94,21 @@ Referencias: indicadores del mapa (`report-map-summary`), de Reportes (`report-k
 ### Búsqueda y filtros
 
 - **Búsqueda** con `mat-form-field`, ícono de búsqueda, `mat-label` y botón para borrar con nombre accesible.
-- **Filtros excluyentes** con `mat-button-toggle-group`. Si hay más opciones, `mat-select` dentro de un panel de filtros (ver `request-list-filters`).
+- **Filtros excluyentes** con `mat-button-toggle-group`. Si hay más opciones, `mat-select` dentro de `app-filter-panel`: en móvil se pliega tras «Filtros», con el número de filtros activos, y desde `md` queda a la vista. El `[formGroup]` puede ir en el mismo elemento.
 - **Contador de resultados** con `role="status"` y singular o plural correcto.
 - **Estado en la URL** cuando se quiere compartir o recargar sin perderlo: filtros, pestaña o vista (`?range=`, `?view=`, `?assignee=`). Un valor inválido se descarta.
 
 ### Listados y acciones
 
 - **`mat-table`** dentro de una tarjeta de primer nivel, con cambio de fondo al pasar el cursor.
+- **Tabla y tarjetas** con `app-responsive-list` (`breakpoint` `md` o `xl`): la vista que no corresponde queda con `display: none`, así que el lector de pantalla lee una sola.
 - **Identificación de la fila:** el nombre arriba y el código o identificador atenuado debajo, en la misma celda.
 - **Acción principal** visible como botón contorneado. Las acciones destructivas o poco frecuentes van en un `mat-menu` con botón de ícono («Más acciones para …») y piden confirmación.
 - **Si el backend prohíbe una acción** (por ejemplo, la topología del sistema), la interfaz no la ofrece y lo explica en el detalle.
 
 ### Insignias
 
+- **`app-status-badge`** con texto, tono e ícono opcional. Cada dominio traduce su enum a tono y texto en un envoltorio (`app-request-status-badge`, `app-sla-status-badge`).
 - **Siempre con texto.** El color refuerza, no reemplaza.
 - **Tono por significado:** éxito para activo o correcto, error para falla, acento para aviso, primario para identidad («Sistema», «Inactivo»), neutro para datos informativos.
 - **Separadas del texto que acompañan** (`margin-inline-start`).
@@ -116,23 +119,35 @@ Cada vista y cada fuente de datos cubren todos sus estados, y cada fuente falla 
 
 | Estado             | Cómo se muestra                                                                                                                            |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Cargando sin datos | Spinner centrado o silueta (`report-skeleton`), con `aria-busy` en la región                                                               |
+| Cargando sin datos | Spinner centrado o silueta (`app-skeleton`), con `aria-busy` en la región                                                                  |
 | Cargando con datos | Datos visibles y spinner pequeño en línea; el botón Actualizar gira                                                                        |
 | Vacío              | Tarjeta centrada con ícono neutro y título: «Todavía no hay …»                                                                             |
 | Vacío por filtro   | Igual, con «Limpiar búsqueda y filtro»                                                                                                     |
 | Error sin datos    | Tarjeta centrada con ícono de error, título según la causa, texto con qué hacer y «Reintentar»                                             |
 | Error con datos    | Se conservan los datos y aparece un aviso de acento: «No pudimos actualizar … Se muestran los últimos datos disponibles», con «Reintentar» |
 | Sin permiso        | Igual que el error, sin «Reintentar»                                                                                                       |
+| Sin conexión       | El layout avisa «Sin conexión a internet» mientras el navegador no tenga red; una fuente sin datos muestra el error con «Reintentar»       |
 
-- **La causa se lee con `failureKind`** (`shared/utils/http-failure.ts`): 503 es «no está disponible», 403 es «no tienes acceso» y lo demás es «no pudimos cargar».
-- **Las tarjetas centradas reutilizan** el mixin `feedback-state` (`styles/_feedback-state.scss`), que ya usan Reportes y `AdminStateComponent`. Dentro de un bloque de Inicio se usa `HomeStateComponent`, su variante compacta.
+- **La causa se lee con `failureKind`** (`shared/utils/http-failure.ts`): 503 es «no está disponible», 403 es «no tienes acceso», un status 0 sin red es «sin conexión» y lo demás es «no pudimos cargar». `failureCopy` (`shared/utils/failure-copy.ts`) arma el ícono, el título y el mensaje de cada causa con los títulos propios de la vista.
+- **Vacío, error y sin permiso con `app-state`:** `card` va directo sobre la página, `inset` dentro de una tarjeta que ya existe y `compact` dentro de un bloque angosto, como los de Inicio. `headingLevel` ajusta el título a la sección: 1 si el estado reemplaza la página, null si el bloque ya tiene título.
+- **Error con datos y datos parciales con `app-notice`** (tono acento), con la acción en `noticeAction`. Los tonos error, éxito e info sirven para el resultado de una acción o un dato de contexto.
+- **Siluetas con `app-skeleton`** (`tile`, `chart` o `list`) y, en un historial, `app-timeline` con `loading`.
 - **El error se anuncia** con `role="alert"`. La carga y los cambios de resultado, con `aria-live="polite"` o `role="status"`.
 
 ### Detalles y diálogos
 
 - **El detalle de un elemento de un listado se abre en un diálogo** (`MatDialog`), no al final de la página, porque ahí el usuario no lo ve. Lleva el nombre del elemento como título, el contenido en secciones con `h3` y el botón «Cerrar». Se puede pasar una `ng-template` del mismo componente.
-- **Confirmación** antes de toda acción destructiva o difícil de deshacer: dice qué pasará y sobre qué, con el botón de confirmar en error si destruye.
+- **Confirmación** con `ConfirmService.confirm()` antes de toda acción destructiva o difícil de deshacer: dice qué pasará y sobre qué, con el botón de confirmar en error si destruye (`destructive`). Emite true solo si la persona confirma.
 - **Foco:** al abrir, va al título. Al cerrar, vuelve al control que lo abrió o, si ya no existe, al título de la sección.
+
+### Formularios
+
+- **Campos con `mat-form-field`** y su error en `mat-error`, junto al campo.
+- **Resumen de errores al enviar** con `app-form-error-summary`: recibe el foco, dice cuántos campos revisar y enlaza a cada uno por su `id`. Se arma con `formErrors()` en cada intento de envío.
+
+### Historial
+
+- **`app-timeline`** para una secuencia de eventos: ícono por tono, línea que los une y el cuerpo de cada evento en un `<ng-template let-entry>`. La etiqueta dice el orden.
 
 ### Gráficos
 
@@ -196,7 +211,8 @@ Animaciones y transiciones solo como respuesta a una acción u orientación (un 
 
 - **Angular Material primero** (tabla, formularios, diálogos, menús, alternancias, pestañas). No se reimplementa un control que Material ya tiene.
 - **Un componente, una responsabilidad.** Cuando un marcado se repite con la misma lógica, se extrae; por ejemplo, `AdminKpiComponent` reemplaza 14 indicadores escritos a mano.
-- **Mixins de Sass** para patrones visuales compartidos (`feedback-state`, `report-card`, `links.forward-arrow`).
+- **Mixins de Sass** para patrones visuales compartidos (`report-card`, `links.forward-arrow`).
+- **Componentes compartidos** en `shared/components`, con ejemplos vivos en `/componentes`, que solo existe en las configuraciones `development` y `e2e` (`dev-routes.development.ts`).
 
 ### Componentes
 
@@ -218,19 +234,29 @@ Animaciones y transiciones solo como respuesta a una acción u orientación (un 
 - **Comentarios** breves y solo para lo que el código no explica: una restricción, una decisión o un caso borde.
 - **Prettier** en archivos nuevos. En archivos existentes se respeta su formato, sin reformatear carpetas completas.
 
+### Rendimiento
+
+- **Presupuestos de `angular.json`:** carga inicial y chunk del listado y el alta (`requests-component`), con el error en el tamaño medido más un 5 %. Si una mejora lo reduce, se baja el presupuesto en el mismo PR; si un cambio lo necesita, se justifica en el PR.
+- **Nada pesado en la carga inicial.** Un proveedor de Material en `app.config` arrastra su módulo al arranque: el paginador en español va en cada componente con `provideSpanishPaginator()`. `MAT_FORM_FIELD_DEFAULT_OPTIONS` sigue en la raíz porque los diálogos se crean con el inyector raíz.
+- **Rutas privadas con `loadComponent`**, no con `loadChildren`: un archivo de rutas diferido agrega una descarga en serie antes de la página.
+- **Leaflet con `@defer`**, con su `@placeholder` y su `@error`: el alta lo carga al elegir «Marcar en el mapa», el detalle al entrar el mapa en pantalla y el mapa de Reportes al elegir la vista Mapa.
+- **Fuentes:** Inter y Material Icons al inicio; Atkinson Hyperlegible solo al activar la fuente legible.
+
 ### Pruebas
 
 - **Se prueba el comportamiento visible:** texto, estado, llamadas al servicio y foco, no detalles internos.
 - **Se cubren los estados de la tabla de la sección 7** y los casos borde: nulo, vacío, 0, singular y plural, 403 y 503.
 - **Una prueba falla si la condición no se cumple:** sin pasos «si existe» (`?.click()`), sin recorrer listas que pueden venir vacías y sin aserciones que comparan una constante consigo misma.
+- **Accesibilidad y rendimiento en la integración continua** (`e2e/`, Playwright sobre el build `e2e`, con sesión y BFF simulados): axe con WCAG 2.2 AA en Inicio, listado, alta, detalle, Reportes, Auditoría y `/componentes`, en los cuatro modos de contraste; sin scroll horizontal con el texto al máximo a 320 px; los estados de error; y el alta en menos de 5 s con 3G y CPU 4 veces más lenta. Una pantalla nueva se agrega a `e2e/accessibility.spec.ts`. axe no reemplaza la revisión con lector de pantalla.
 
 ## 11. Antes de abrir el PR
 
-- [ ] Reutiliza componentes y mixins existentes; lo nuevo está en el lugar correcto de la estructura.
+- [ ] Reutiliza los componentes de `shared/components` y los mixins existentes; lo nuevo está en el lugar correcto de la estructura.
 - [ ] Solo tokens y variables `--bd-*`; ningún color ni tamaño a mano.
 - [ ] Superficies, color e insignias siguen las secciones 3 y 4.
 - [ ] Cubre carga, vacío, vacío por filtro, error sin datos, error con datos, sin permiso y contenido largo.
 - [ ] Funciona en 360 px, 768 px y escritorio, sin scroll horizontal de página.
 - [ ] Probado con teclado y con cada opción del control de accesibilidad.
 - [ ] Los textos no afirman lo que el sistema no sabe ni repiten lo evidente.
+- [ ] Una pantalla nueva está en `e2e/accessibility.spec.ts` y `npm run test:e2e` pasa.
 - [ ] Pruebas, `npm run build` sin errores de presupuesto y Prettier en los archivos nuevos.

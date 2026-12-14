@@ -8,32 +8,21 @@
   (refresh)="refresh()"
 />
 
-@if (pageFailure(); as failure) {
-  <section class="reports__card reports__state" role="alert" aria-labelledby="reports-failure">
-    <span class="reports__state-icon" aria-hidden="true">
-      <mat-icon>{{ failure === 'forbidden' ? 'lock' : 'cloud_off' }}</mat-icon>
-    </span>
-    @switch (failure) {
-      @case ('unavailable') {
-        <h2 id="reports-failure">Los reportes no están disponibles</h2>
-        <p>El servicio de reportes no responde. {{ retryHint() }}</p>
-      }
-      @case ('forbidden') {
-        <h2 id="reports-failure">No tienes acceso a los reportes</h2>
-        <p>Tu rol no permite consultar esta información.</p>
-      }
-      @default {
-        <h2 id="reports-failure">No pudimos cargar los reportes</h2>
-        <p>Revisa tu conexión e inténtalo de nuevo.</p>
-      }
-    }
-    @if (failure !== 'forbidden') {
+@if (pageFailureCopy(); as failure) {
+  <app-state
+    tone="error"
+    [headingLevel]="2"
+    [icon]="failure.icon"
+    [heading]="failure.heading"
+    [message]="failure.message"
+  >
+    @if (failure.retry) {
       <button matButton="filled" type="button" [disabled]="retrying()" (click)="retry()">
         <mat-icon aria-hidden="true">refresh</mat-icon>
         Reintentar
       </button>
     }
-  </section>
+  </app-state>
 } @else {
   <section
     class="reports__kpis"
@@ -46,27 +35,27 @@
         <app-report-kpi-tiles [kpis]="null" [range]="range()" />
       }
       @case ('error') {
-        <div class="reports__card reports__unavailable">
-          <p><strong>No se pudieron cargar los indicadores</strong></p>
-          <p class="reports__muted">Sin datos de {{ periodPhrase() }}. {{ retryHint() }}</p>
+        <app-state
+          tone="error"
+          icon="cloud_off"
+          heading="No se pudieron cargar los indicadores"
+          [message]="'Sin datos de ' + periodPhrase() + '. ' + retryHint()"
+        >
           <button matButton="outlined" type="button" [disabled]="retrying()" (click)="retryKpis()">
             <mat-icon aria-hidden="true">refresh</mat-icon>
             Reintentar
           </button>
-        </div>
+        </app-state>
       }
       @case ('ready') {
         @if (kpis(); as view) {
           @if (view.status === 'ready') {
             @if (view.stale) {
-              <p class="reports__notice">
-                <mat-icon aria-hidden="true">warning</mat-icon>
-                <span>
-                  <strong>No se pudieron actualizar los indicadores.</strong>
-                  Se muestran los datos consultados a las {{ formatClock(view.fetchedAt) }}.
-                  {{ retryHint() }}
-                </span>
-              </p>
+              <app-notice>
+                <strong>No se pudieron actualizar los indicadores.</strong>
+                Se muestran los datos consultados a las {{ formatClock(view.fetchedAt) }}.
+                {{ retryHint() }}
+              </app-notice>
             }
             <app-report-kpi-tiles [kpis]="view.data" [range]="range()" />
           }
@@ -97,7 +86,7 @@
             />
           } @else {
             <h2 id="reports-trend-title" class="cdk-visually-hidden">Trámites ingresados</h2>
-            <app-report-skeleton shape="chart" />
+            <app-skeleton shape="chart" />
           }
         }
       </section>
@@ -119,10 +108,15 @@
               [items]="activeItems()"
             />
           } @else {
-            <p class="reports__muted">No hay trámites abiertos en este momento.</p>
+            <app-state
+              variant="compact"
+              icon="task_alt"
+              heading="No hay trámites abiertos en este momento."
+              [headingLevel]="null"
+            />
           }
         } @else {
-          <app-report-skeleton />
+          <app-skeleton />
         }
       </section>
     }
@@ -140,15 +134,22 @@
       @if (top(); as view) {
         @switch (view.status) {
           @case ('loading') {
-            <app-report-skeleton />
+            <app-skeleton />
           }
           @case ('error') {
-            <div class="reports__unavailable">
-              <p><strong>No disponible</strong></p>
-              <p class="reports__muted">
-                No se pudieron cargar los tipos más demandados de {{ periodPhrase() }}.
-                {{ retryHint() }}
-              </p>
+            <app-state
+              variant="compact"
+              tone="error"
+              icon="cloud_off"
+              heading="No disponible"
+              [headingLevel]="null"
+              [message]="
+                'No se pudieron cargar los tipos más demandados de ' +
+                periodPhrase() +
+                '. ' +
+                retryHint()
+              "
+            >
               <button
                 matButton="outlined"
                 type="button"
@@ -158,17 +159,14 @@
                 <mat-icon aria-hidden="true">refresh</mat-icon>
                 Reintentar
               </button>
-            </div>
+            </app-state>
           }
           @case ('ready') {
             @if (view.stale) {
-              <p class="reports__notice">
-                <mat-icon aria-hidden="true">warning</mat-icon>
-                <span>
-                  <strong>No se pudieron actualizar.</strong>
-                  Datos consultados a las {{ formatClock(view.fetchedAt) }}. {{ retryHint() }}
-                </span>
-              </p>
+              <app-notice>
+                <strong>No se pudieron actualizar.</strong>
+                Datos consultados a las {{ formatClock(view.fetchedAt) }}. {{ retryHint() }}
+              </app-notice>
             }
             @if (topItems().length) {
               <app-report-ranking
@@ -177,7 +175,12 @@
                 [items]="topItems()"
               />
             } @else {
-              <p class="reports__muted">No ingresaron trámites en {{ periodPhrase() }}.</p>
+              <app-state
+                variant="compact"
+                icon="inbox"
+                [heading]="'No ingresaron trámites en ' + periodPhrase() + '.'"
+                [headingLevel]="null"
+              />
             }
           }
         }

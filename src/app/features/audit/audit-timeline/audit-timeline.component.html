@@ -41,9 +41,10 @@
 
 @if (failureText(); as failure) {
   <section class="audit__card">
-    <app-audit-state
-      [error]="true"
-      [level]="2"
+    <app-state
+      variant="inset"
+      tone="error"
+      [headingLevel]="2"
       [icon]="failure.icon"
       [heading]="failure.heading"
       [message]="failure.message"
@@ -54,7 +55,7 @@
           Reintentar
         </button>
       }
-    </app-audit-state>
+    </app-state>
   </section>
 } @else if (state().status !== 'idle') {
   <section
@@ -107,7 +108,8 @@
 
     @if (page(); as current) {
       @if (views().length === 0) {
-        <app-audit-state
+        <app-state
+          variant="inset"
           icon="history_toggle_off"
           heading="Sin eventos registrados"
           [message]="
@@ -118,44 +120,40 @@
         />
       } @else {
         <p class="timeline__count">{{ countText() }}</p>
-        <ol class="timeline" aria-label="Eventos del trámite, del más antiguo al más reciente">
-          @for (view of views(); track view.event.eventId) {
-            <li class="timeline__item">
-              <span class="timeline__dot timeline__dot--{{ view.tone }}" aria-hidden="true">
-                <mat-icon>{{ view.icon }}</mat-icon>
-              </span>
-              <div class="timeline__body">
-                <p class="timeline__headline">
-                  <span>{{ view.headline }}</span>
-                  <app-audit-event-tags [view]="view" [kind]="false" />
-                </p>
-                <p class="timeline__meta">
-                  <time [attr.datetime]="view.event.occurredAt"
-                    >{{ view.date }} {{ view.time }}</time
-                  >
-                  <span aria-hidden="true">·</span>
-                  <span class="timeline__actor">{{ view.actorName }}</span>
-                  <span aria-hidden="true">·</span>
-                  <span>{{ view.actorRole }}</span>
-                </p>
-                @if (view.fields.length) {
-                  <dl class="timeline__fields">
-                    @for (field of view.fields; track field.label) {
-                      <div>
-                        <dt>{{ field.label }}</dt>
-                        <dd>{{ field.value }}</dd>
-                      </div>
-                    }
-                  </dl>
+        <app-timeline
+          class="timeline"
+          [entries]="entries()"
+          label="Eventos del trámite, del más antiguo al más reciente"
+        >
+          <ng-template let-entry>
+            @let view = entry.view;
+            <p class="timeline__headline">
+              <span>{{ view.headline }}</span>
+              <app-audit-event-tags [view]="view" [kind]="false" />
+            </p>
+            <p class="timeline__meta">
+              <time [attr.datetime]="view.event.occurredAt">{{ view.date }} {{ view.time }}</time>
+              <span aria-hidden="true">·</span>
+              <span class="timeline__actor">{{ view.actorName }}</span>
+              <span aria-hidden="true">·</span>
+              <span>{{ view.actorRole }}</span>
+            </p>
+            @if (view.fields.length) {
+              <dl class="timeline__fields">
+                @for (field of view.fields; track field.label) {
+                  <div>
+                    <dt>{{ field.label }}</dt>
+                    <dd>{{ field.value }}</dd>
+                  </div>
                 }
-                @if (view.interventionReason) {
-                  <app-audit-intervention [reason]="view.interventionReason" />
-                }
-                <app-audit-raw-data [event]="view.event" />
-              </div>
-            </li>
-          }
-        </ol>
+              </dl>
+            }
+            @if (view.interventionReason) {
+              <app-audit-intervention [reason]="view.interventionReason" />
+            }
+            <app-audit-raw-data [event]="view.event" />
+          </ng-template>
+        </app-timeline>
         @if (current.totalElements > current.size) {
           <mat-paginator
             class="timeline__paginator"
@@ -170,17 +168,9 @@
         }
       }
     } @else {
-      <ol class="timeline timeline--skeleton" aria-hidden="true">
-        @for (row of [1, 2, 3]; track row) {
-          <li class="timeline__item">
-            <span class="timeline__dot timeline__dot--neutral"></span>
-            <div class="timeline__body">
-              <span class="timeline__bone"></span>
-              <span class="timeline__bone timeline__bone--short"></span>
-            </div>
-          </li>
-        }
-      </ol>
+      <app-timeline class="timeline" [entries]="[]" label="" [loading]="true">
+        <ng-template />
+      </app-timeline>
     }
   </section>
 }

@@ -32,16 +32,10 @@
   font-size: calc(#{$font-body-sm} * var(--bd-text-scale, 1));
 }
 
-.map-page__notice {
-  @include report-notice;
-}
-
-.map-page__state {
-  @include report-state;
-}
-
-.map-page__state-icon {
-  @include report-state-icon;
+.map-page__map-placeholder {
+  display: grid;
+  min-height: 320px;
+  align-content: center;
 }
 
 .map-page__grid {

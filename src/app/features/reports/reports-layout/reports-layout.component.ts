@@ -4,6 +4,7 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 import { AuthService } from '../../../core/auth/auth.service';
+import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 import { OVERSIGHT_ROLES } from '../../../shared/models/role';
 
 /**
@@ -12,19 +13,24 @@ import { OVERSIGHT_ROLES } from '../../../shared/models/role';
  */
 @Component({
   selector: 'app-reports-layout',
-  imports: [MatIcon, MatTabsModule, RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [
+    MatIcon,
+    MatTabsModule,
+    PageHeaderComponent,
+    RouterLink,
+    RouterLinkActive,
+    RouterOutlet,
+  ],
   template: `
     <main class="reports-layout">
-      <header class="reports-layout__head">
-        <h1>{{ oversight() ? 'Reportes' : 'Mapa de trámites' }}</h1>
-        <p class="reports-layout__lead">
-          {{
-            oversight()
-              ? 'Indicadores y ubicación de los trámites de la comuna.'
-              : 'Ubicación de los trámites de la comuna para organizar el trabajo en terreno.'
-          }}
-        </p>
-      </header>
+      <app-page-header
+        [heading]="oversight() ? 'Reportes' : 'Mapa de trámites'"
+        [description]="
+          oversight()
+            ? 'Indicadores y ubicación de los trámites de la comuna.'
+            : 'Ubicación de los trámites de la comuna para organizar el trabajo en terreno.'
+        "
+      />
 
       @if (oversight()) {
         <nav

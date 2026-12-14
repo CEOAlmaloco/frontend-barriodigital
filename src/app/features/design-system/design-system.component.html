@@ -1,0 +1,238 @@
+<main class="ds">
+  <app-page-header
+    heading="Componentes"
+    description="Componentes compartidos con sus estados, para revisarlos con cada opción del control de accesibilidad."
+  >
+    <button matButton="outlined" type="button">Acción secundaria</button>
+    <button matButton="filled" type="button">Acción principal</button>
+  </app-page-header>
+
+  <section class="ds__section" aria-labelledby="ds-states">
+    <h2 id="ds-states">Estados</h2>
+    <div class="ds__grid">
+      <app-state
+        icon="inbox"
+        heading="Todavía no hay trámites"
+        message="Cuando ingreses uno, aparecerá aquí."
+      />
+      <app-state
+        icon="search_off"
+        heading="Ningún trámite coincide con la búsqueda"
+        message="Prueba con otras palabras o quita el filtro."
+      >
+        <button matButton="outlined" type="button">Limpiar búsqueda y filtro</button>
+      </app-state>
+      <app-state
+        tone="error"
+        icon="cloud_off"
+        heading="El servicio de trámites no está disponible"
+        message="El servicio no responde. Inténtalo en unos minutos."
+      >
+        <button matButton="filled" type="button">
+          <mat-icon aria-hidden="true">refresh</mat-icon>
+          Reintentar
+        </button>
+      </app-state>
+      <app-state
+        tone="error"
+        icon="lock"
+        heading="No tienes acceso a estos trámites"
+        message="Tu rol no permite consultar esta información."
+      />
+      <app-state
+        tone="error"
+        icon="wifi_off"
+        heading="Sin conexión a internet"
+        message="Revisa tu conexión y reintenta cuando vuelva."
+      >
+        <button matButton="filled" type="button">Reintentar</button>
+      </app-state>
+    </div>
+
+    <h3>Variante compacta</h3>
+    <div class="ds__grid ds__grid--compact">
+      <app-state
+        variant="compact"
+        [headingLevel]="null"
+        icon="task_alt"
+        tone="success"
+        heading="No tienes trámites abiertos"
+      />
+      <app-state
+        variant="compact"
+        [headingLevel]="null"
+        icon="cloud_off"
+        tone="error"
+        heading="No disponible"
+        message="El servicio de reportes no responde."
+      >
+        <button matButton type="button">Reintentar</button>
+      </app-state>
+    </div>
+
+    <h3>Cargando</h3>
+    <div class="ds__grid ds__grid--compact">
+      <div class="ds__card"><app-skeleton shape="tile" /></div>
+      <div class="ds__card"><app-skeleton /></div>
+    </div>
+  </section>
+
+  <section class="ds__section" aria-labelledby="ds-notices">
+    <h2 id="ds-notices">Avisos</h2>
+    <app-notice>
+      No pudimos actualizar los trámites. Se muestran los últimos datos disponibles.
+      <button noticeAction matButton type="button">Reintentar</button>
+    </app-notice>
+    <app-notice tone="error">No pudimos guardar el cambio. Inténtalo de nuevo.</app-notice>
+    <app-notice tone="success">Trámite ingresado con el folio BD-2026-000124.</app-notice>
+    <app-notice tone="info" icon="filter_alt">
+      El mapa muestra los 500 trámites más recientes de 812 con ubicación.
+    </app-notice>
+  </section>
+
+  <section class="ds__section" aria-labelledby="ds-badges">
+    <h2 id="ds-badges">Insignias de estado</h2>
+    <h3>Estado del trámite</h3>
+    <ul class="ds__badges">
+      @for (status of statuses; track status) {
+        <li><app-request-status-badge [status]="status" /></li>
+      }
+    </ul>
+    <h3>Plazo</h3>
+    <ul class="ds__badges">
+      @for (status of slaStatuses; track $index) {
+        <li><app-sla-status-badge [status]="status" /></li>
+      }
+    </ul>
+  </section>
+
+  <section class="ds__section" aria-labelledby="ds-list">
+    <h2 id="ds-list">Filtros y listado</h2>
+    <app-filter-panel
+      panelId="ds-filters"
+      label="Filtros del ejemplo"
+      [activeCount]="1"
+      [withSearch]="true"
+      [formGroup]="filters"
+    >
+      <mat-form-field filterPanelSearch class="ds__search" subscriptSizing="dynamic">
+        <mat-label>Buscar</mat-label>
+        <mat-icon matIconPrefix aria-hidden="true">search</mat-icon>
+        <input matInput type="search" [formControl]="search" />
+      </mat-form-field>
+      <mat-form-field subscriptSizing="dynamic">
+        <mat-label>Estado</mat-label>
+        <mat-select formControlName="status">
+          <mat-option value="">Todos</mat-option>
+          <mat-option value="EN_TERRENO">En terreno</mat-option>
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field subscriptSizing="dynamic">
+        <mat-label>Unidad</mat-label>
+        <mat-select formControlName="unit">
+          <mat-option value="">Todas</mat-option>
+          <mat-option value="operaciones">Dirección de Operaciones</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </app-filter-panel>
+
+    <p class="ds__count" role="status">{{ rows.length }} trámites</p>
+
+    <app-responsive-list>
+      <div responsiveTable class="ds__card ds__table">
+        <table mat-table [dataSource]="rows">
+          <ng-container matColumnDef="tramite">
+            <th mat-header-cell *matHeaderCellDef>Trámite</th>
+            <td mat-cell *matCellDef="let row">
+              <span class="ds__name">{{ row.title }}</span>
+              <span class="ds__muted">{{ row.folio }}</span>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="estado">
+            <th mat-header-cell *matHeaderCellDef>Estado</th>
+            <td mat-cell *matCellDef="let row">
+              <app-request-status-badge [status]="row.status" />
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="plazo">
+            <th mat-header-cell *matHeaderCellDef>Plazo</th>
+            <td mat-cell *matCellDef="let row"><app-sla-status-badge [status]="row.sla" /></td>
+          </ng-container>
+          <ng-container matColumnDef="unidad">
+            <th mat-header-cell *matHeaderCellDef>Unidad</th>
+            <td mat-cell *matCellDef="let row">{{ row.unit }}</td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="columns"></tr>
+          <tr mat-row *matRowDef="let row; columns: columns"></tr>
+        </table>
+      </div>
+      <ul responsiveCards class="ds__cards">
+        @for (row of rows; track row.folio) {
+          <li class="ds__card">
+            <span class="ds__name">{{ row.title }}</span>
+            <span class="ds__muted">{{ row.folio }} · {{ row.unit }}</span>
+            <span class="ds__badges-row">
+              <app-request-status-badge [status]="row.status" />
+              <app-sla-status-badge [status]="row.sla" />
+            </span>
+          </li>
+        }
+      </ul>
+    </app-responsive-list>
+  </section>
+
+  <section class="ds__section" aria-labelledby="ds-form">
+    <h2 id="ds-form">Formulario con validación</h2>
+    <form class="ds__card ds__form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <app-form-error-summary [errors]="errors()" />
+      <mat-form-field>
+        <mat-label>Tipo de trámite</mat-label>
+        <mat-select id="ds-type" formControlName="type">
+          <mat-option value="bache">Bache en calzada</mat-option>
+          <mat-option value="alumbrado">Alumbrado público</mat-option>
+        </mat-select>
+        <mat-error>Selecciona el tipo de trámite.</mat-error>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Descripción</mat-label>
+        <textarea matInput id="ds-description" formControlName="description" rows="3"></textarea>
+        <mat-hint>Qué pasa y desde cuándo. Mínimo 20 caracteres.</mat-hint>
+        <mat-error>Describe el problema en al menos 20 caracteres.</mat-error>
+      </mat-form-field>
+      <button matButton="filled" type="submit">Enviar trámite</button>
+    </form>
+  </section>
+
+  <section class="ds__section" aria-labelledby="ds-dialog">
+    <h2 id="ds-dialog">Diálogo de confirmación</h2>
+    <div class="ds__card ds__row">
+      <button matButton="outlined" type="button" (click)="confirm()">Desactivar tipo</button>
+      <p role="status">{{ lastConfirm() }}</p>
+    </div>
+  </section>
+
+  <section class="ds__section" aria-labelledby="ds-timeline">
+    <h2 id="ds-timeline">Línea de tiempo</h2>
+    <div class="ds__grid ds__grid--compact">
+      <div class="ds__card">
+        <app-timeline
+          [entries]="events"
+          label="Eventos del trámite, del más reciente al más antiguo"
+        >
+          <ng-template let-event>
+            <p class="ds__name">{{ event.title }}</p>
+            <p class="ds__muted">
+              <time [attr.datetime]="event.iso">{{ event.when }}</time> · {{ event.actor }}
+            </p>
+            @if (event.note) {
+              <p>{{ event.note }}</p>
+            }
+          </ng-template>
+        </app-timeline>
+      </div>
+      <div class="ds__card">
+        <app-timeline [entries]="[]" label="" [loading]="true"><ng-template /></app-timeline>
+      </div>
+    </div>
+  </section>
+</main>

@@ -11,6 +11,9 @@ import {
 } from './accessibility.model';
 
 const STORAGE_KEY = 'bd.accessibility';
+const READABLE_FONT_ID = 'bd-readable-font';
+const READABLE_FONT_URL =
+  'https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap';
 
 /**
  * Aplica la accesibilidad en el documento y la recuerda en este navegador.
@@ -136,6 +139,7 @@ export class AccessibilityService {
     }
     this.toggleFlag(root, 'bdGrayscale', preferences.grayscale);
     this.toggleFlag(root, 'bdFont', preferences.readableFont);
+    if (preferences.readableFont) this.loadReadableFont();
     this.toggleFlag(root, 'bdLinks', preferences.underlineLinks);
     this.toggleFlag(root, 'bdMotion', pauseMotion);
   }
@@ -172,6 +176,18 @@ export class AccessibilityService {
     const onChange = () => this.apply(this.preferences());
     this.colorSchemeQuery.addEventListener('change', onChange);
     this.reducedMotionQuery.addEventListener('change', onChange);
+  }
+
+  /** Atkinson Hyperlegible se descarga solo cuando alguien elige la fuente legible, no en cada carga. */
+  private loadReadableFont(): void {
+    if (this.document.getElementById(READABLE_FONT_ID)) {
+      return;
+    }
+    const link = this.document.createElement('link');
+    link.id = READABLE_FONT_ID;
+    link.rel = 'stylesheet';
+    link.href = READABLE_FONT_URL;
+    this.document.head.appendChild(link);
   }
 
   private toggleFlag(root: HTMLElement, name: string, enabled: boolean): void {

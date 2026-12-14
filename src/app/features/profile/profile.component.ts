@@ -28,11 +28,11 @@ import {
 } from '../../shared/models/role';
 import type { Request } from '../../shared/models/request.model';
 import { personInitials } from '../../shared/utils/person-initials';
-import { failureKind } from '../../shared/utils/http-failure';
+import { FailureKind, failureKind } from '../../shared/utils/http-failure';
 import { REQUEST_STATUS_VIEW } from '../requests/requests.constants';
 import { RequestsService } from '../requests/requests.service';
 
-type PrefsError = 'unavailable' | 'forbidden' | 'unauthorized' | 'generic';
+type PrefsError = FailureKind | 'unauthorized';
 
 type ProfileSection =
   | 'cuenta'

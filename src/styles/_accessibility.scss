@@ -14,6 +14,8 @@
   --bd-success: #{$color-success};
   --bd-accent: #{$color-accent};
   --bd-accent-text: #{$color-accent-dark};
+  --bd-success-text: #{$color-success-dark};
+  --bd-error-text: #{$color-error-dark};
   --bd-primary-container: #{rgba($color-primary-light, 0.24)};
   --bd-secondary-container: #{rgba($color-secondary, 0.1)};
   --bd-success-container: #{rgba($color-success, 0.12)};
@@ -124,6 +126,8 @@ html[data-bd-contrast='high'] {
   --bd-success: #000000;
   --bd-accent: #000000;
   --bd-accent-text: #000000;
+  --bd-success-text: #000000;
+  --bd-error-text: #000000;
   --bd-primary-container: #ffffff;
   --bd-secondary-container: #ffffff;
   --bd-success-container: #ffffff;
@@ -157,6 +161,8 @@ html[data-bd-contrast='dark'] {
   --bd-success: #8fd4ae;
   --bd-accent: #f1d49b;
   --bd-accent-text: #f1d49b;
+  --bd-success-text: #8fd4ae;
+  --bd-error-text: #f0b4b3;
   --bd-primary-container: rgba(228, 188, 233, 0.16);
   --bd-secondary-container: rgba(159, 212, 216, 0.14);
   --bd-success-container: rgba(143, 212, 174, 0.14);
@@ -252,6 +258,8 @@ html[data-bd-contrast='negative'] {
   --bd-success: #ffffff;
   --bd-accent: #ffffff;
   --bd-accent-text: #ffffff;
+  --bd-success-text: #ffffff;
+  --bd-error-text: #ffffff;
   --bd-primary-container: #000000;
   --bd-secondary-container: #000000;
   --bd-success-container: #000000;
@@ -348,42 +356,6 @@ html[data-bd-contrast='negative'] .mat-mdc-unelevated-button {
   --mdc-filled-button-label-text-color: #000000;
   background-color: #ffffff !important;
   color: #000000 !important;
-}
-
-html[data-bd-contrast='dark'] .badge--neutral,
-html[data-bd-contrast='dark'] .admin__badge {
-  color: #241228;
-  background-color: #e4bce9;
-}
-
-html[data-bd-contrast='dark'] .badge--secondary {
-  color: #062326;
-  background-color: #9fd4d8;
-}
-
-html[data-bd-contrast='dark'] .badge--success,
-html[data-bd-contrast='dark'] .admin__badge--active {
-  color: #062214;
-  background-color: #8fd4ae;
-}
-
-html[data-bd-contrast='dark'] .badge--error {
-  color: #2a0909;
-  background-color: #f0b4b3;
-}
-
-html[data-bd-contrast='negative'] .badge,
-html[data-bd-contrast='negative'] .admin__badge {
-  color: #000000 !important;
-  background-color: #ffffff !important;
-  box-shadow: none !important;
-}
-
-html[data-bd-contrast='high'] .badge,
-html[data-bd-contrast='high'] .admin__badge {
-  color: #000000;
-  background-color: #ffffff;
-  box-shadow: inset 0 0 0 2px #000000;
 }
 
 html[data-bd-contrast='dark'] .request-actions__finished,

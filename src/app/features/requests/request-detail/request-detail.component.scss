@@ -340,6 +340,14 @@ $icon-small: 18px;
   border-radius: $radius-base;
 }
 
+.request-detail__map-placeholder {
+  display: grid;
+  height: $space-12 * 5;
+  place-items: center;
+  background-color: var(--bd-background);
+  color: var(--bd-text-muted);
+}
+
 .request-detail__location {
   display: flex;
   flex-wrap: wrap;
@@ -449,50 +457,6 @@ $icon-small: 18px;
   mat-icon {
     color: var(--bd-text-muted);
   }
-}
-
-.request-detail__state {
-  align-items: center;
-  padding-block: $space-12;
-  text-align: center;
-
-  h1 {
-    font-size: $font-h2;
-  }
-
-  p {
-    max-width: 46ch;
-    color: var(--bd-text-muted);
-  }
-}
-
-.request-detail__state-icon {
-  display: grid;
-  width: $space-12 + $space-2;
-  height: $space-12 + $space-2;
-  place-items: center;
-  border: $border-width solid var(--bd-container-border);
-  border-radius: 50%;
-  background-color: var(--bd-primary-container);
-  color: var(--bd-primary-dark);
-
-  mat-icon {
-    width: 28px;
-    height: 28px;
-    font-size: 28px;
-  }
-}
-
-.request-detail__state-icon--error {
-  background-color: var(--bd-error-container);
-  color: var(--bd-error);
-}
-
-.request-detail__state-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: $space-2;
 }
 
 .skeleton {

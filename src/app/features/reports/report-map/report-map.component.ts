@@ -22,6 +22,9 @@ import { ReportService } from '../../../core/report/report.service';
 import { ProcedureType } from '../../../shared/models/procedure-type.model';
 import { MapPointsQuery, ReportMapPoints, ReportRange } from '../../../shared/models/report.model';
 import { RequestStatus } from '../../../shared/models/request.model';
+import { NoticeComponent } from '../../../shared/components/notice/notice.component';
+import { StateComponent } from '../../../shared/components/state/state.component';
+import { FailureCopy, failureCopy } from '../../../shared/utils/failure-copy';
 import { FailureKind, failureKind } from '../../../shared/utils/http-failure';
 import { polledResource } from '../../../shared/utils/polled-resource';
 import { RANGE_PHRASES, formatClock, formatCount, plural } from '../report-format';
@@ -34,7 +37,7 @@ import { ReportMapLegendComponent } from '../report-map-legend/report-map-legend
 import { ReportMapListComponent } from '../report-map-list/report-map-list.component';
 import { ReportMapSummaryComponent } from '../report-map-summary/report-map-summary.component';
 import { RankingItem, ReportRankingComponent } from '../report-ranking/report-ranking.component';
-import { ReportSkeletonComponent } from '../report-skeleton/report-skeleton.component';
+import { SkeletonComponent } from '../../../shared/components/skeleton/skeleton.component';
 import {
   ReportFreshness,
   ReportToolbarComponent,
@@ -74,14 +77,16 @@ type Pending = 'refresh' | 'filter' | null;
     MatButtonToggleGroup,
     MatIcon,
     NgTemplateOutlet,
+    NoticeComponent,
     ReportMapFiltersComponent,
     ReportMapLegendComponent,
     ReportMapListComponent,
     ReportMapSummaryComponent,
     ReportRankingComponent,
-    ReportSkeletonComponent,
     ReportToolbarComponent,
     RequestsMapComponent,
+    SkeletonComponent,
+    StateComponent,
   ],
   templateUrl: './report-map.component.html',
   styleUrl: './report-map.component.scss',
@@ -185,6 +190,15 @@ export class ReportMapComponent {
       value: item.count,
     })),
   );
+
+  protected failureText(kind: FailureKind): FailureCopy {
+    return failureCopy(kind, {
+      unavailable: 'El mapa no está disponible',
+      unavailableMessage: `El servicio de reportes no responde. ${this.retryHint()}`,
+      forbidden: 'No tienes acceso al mapa',
+      generic: 'No pudimos cargar el mapa',
+    });
+  }
 
   protected readonly retryHint = computed(() =>
     this.paused()

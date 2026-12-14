@@ -1,0 +1,43 @@
+@use 'tokens' as *;
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.responsive-list__table {
+  display: none;
+  min-width: 0;
+
+  @media (min-width: $breakpoint-md) {
+    display: block;
+  }
+}
+
+.responsive-list__cards {
+  @media (min-width: $breakpoint-md) {
+    display: none;
+  }
+}
+
+:host(.responsive-list--xl) {
+  .responsive-list__table {
+    @media (min-width: $breakpoint-md) {
+      display: none;
+    }
+
+    @media (min-width: $breakpoint-xl) {
+      display: block;
+    }
+  }
+
+  .responsive-list__cards {
+    @media (min-width: $breakpoint-md) {
+      display: block;
+    }
+
+    @media (min-width: $breakpoint-xl) {
+      display: none;
+    }
+  }
+}

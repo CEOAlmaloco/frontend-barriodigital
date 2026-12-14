@@ -7,6 +7,7 @@ import {
   redirectAuthenticatedGuard,
   roleGuard,
 } from './core/auth/auth.guard';
+import { DEV_ROUTES } from './dev-routes';
 import { OVERSIGHT_ROLES, REPORTS_ROLES, REQUESTS_ROLES, Role } from './shared/models/role';
 
 export const routes: Routes = [
@@ -52,6 +53,8 @@ export const routes: Routes = [
       },
     ],
   },
+
+  ...DEV_ROUTES,
 
   // Fuera del layout: sin un rol válido no hay navegación que mostrar
   {

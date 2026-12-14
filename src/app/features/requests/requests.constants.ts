@@ -1,10 +1,9 @@
+import { BadgeTone } from '../../shared/components/status-badge/status-badge.component';
 import { SlaStatus } from '../../shared/models/report.model';
 import { RequestStatus } from '../../shared/models/request.model';
 
-export type StatusTone = 'neutral' | 'secondary' | 'success' | 'error';
-
 /** Etiqueta visible y tono del badge de cada estado, en el orden del flujo del trámite. */
-export const REQUEST_STATUS_VIEW: Record<RequestStatus, { label: string; tone: StatusTone }> = {
+export const REQUEST_STATUS_VIEW: Record<RequestStatus, { label: string; tone: BadgeTone }> = {
   INGRESADO: { label: 'Ingresado', tone: 'neutral' },
   ADMITIDO: { label: 'Admitido', tone: 'neutral' },
   EN_GESTION: { label: 'En gestión', tone: 'neutral' },
@@ -16,15 +15,13 @@ export const REQUEST_STATUS_VIEW: Record<RequestStatus, { label: string; tone: S
 
 export const REQUEST_STATUSES = Object.keys(REQUEST_STATUS_VIEW) as RequestStatus[];
 
-export type SlaTone = 'neutral' | 'secondary' | 'success' | 'warning' | 'error' | 'plain';
-
 /**
  * Texto de EP3-06, sección 4.1, y tono del indicador de plazo. Sin ícono, los estados que no son un aviso; "Sin
  * plazo" va como texto neutro, no como estado (EP3-06, sección 6.2).
  */
 export const SLA_STATUS_VIEW: Record<
   SlaStatus,
-  { label: string; tone: SlaTone; icon: string | null }
+  { label: string; tone: BadgeTone; icon: string | null }
 > = {
   DENTRO_DE_PLAZO: { label: 'Dentro de plazo', tone: 'secondary', icon: 'schedule' },
   POR_VENCER: { label: 'Por vencer', tone: 'warning', icon: 'hourglass_bottom' },

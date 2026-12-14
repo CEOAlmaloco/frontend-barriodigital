@@ -22,31 +22,21 @@
 
 @if (state(); as state) {
   @if (state.status === 'error') {
-    <section class="map-page__card map-page__state" role="alert" aria-labelledby="map-failure">
-      <span class="map-page__state-icon" aria-hidden="true">
-        <mat-icon>{{ state.kind === 'forbidden' ? 'lock' : 'cloud_off' }}</mat-icon>
-      </span>
-      @switch (state.kind) {
-        @case ('unavailable') {
-          <h2 id="map-failure">El mapa no está disponible</h2>
-          <p>El servicio de reportes no responde. {{ retryHint() }}</p>
-        }
-        @case ('forbidden') {
-          <h2 id="map-failure">No tienes acceso al mapa</h2>
-          <p>Tu rol no permite consultar esta información.</p>
-        }
-        @default {
-          <h2 id="map-failure">No pudimos cargar el mapa</h2>
-          <p>Revisa tu conexión e inténtalo de nuevo.</p>
-        }
-      }
-      @if (state.kind !== 'forbidden') {
+    @let failure = failureText(state.kind);
+    <app-state
+      tone="error"
+      [headingLevel]="2"
+      [icon]="failure.icon"
+      [heading]="failure.heading"
+      [message]="failure.message"
+    >
+      @if (failure.retry) {
         <button matButton="filled" type="button" [disabled]="state.retrying" (click)="retry()">
           <mat-icon aria-hidden="true">refresh</mat-icon>
           Reintentar
         </button>
       }
-    </section>
+    </app-state>
   } @else {
     <section aria-labelledby="map-summary-title" [attr.aria-busy]="state.status === 'loading'">
       <h2 id="map-summary-title" class="cdk-visually-hidden">Totales</h2>
@@ -55,27 +45,21 @@
 
     @if (state.status === 'ready') {
       @if (state.stale) {
-        <p class="map-page__notice" role="status">
-          <mat-icon aria-hidden="true">warning</mat-icon>
-          <span>
-            <strong>No se pudo actualizar el mapa.</strong>
-            Se muestran los datos consultados a las {{ formatClock(state.fetchedAt) }}.
-            {{ retryHint() }}
-          </span>
-        </p>
+        <app-notice>
+          <strong>No se pudo actualizar el mapa.</strong>
+          Se muestran los datos consultados a las {{ formatClock(state.fetchedAt) }}.
+          {{ retryHint() }}
+        </app-notice>
       }
       @if (clipped()) {
-        <p class="map-page__notice">
-          <mat-icon aria-hidden="true">filter_alt</mat-icon>
-          <span>
-            <strong>
-              El mapa muestra los {{ formatCount(state.data.items.length) }} trámites más recientes
-              de {{ formatCount(state.data.locatedTotal) }} con ubicación.
-            </strong>
-            Acota el período, el estado o el tipo para ver el resto. Los totales y la concentración
-            por sector los consideran todos.
-          </span>
-        </p>
+        <app-notice tone="info" icon="filter_alt">
+          <strong>
+            El mapa muestra los {{ formatCount(state.data.items.length) }} trámites más recientes de
+            {{ formatCount(state.data.locatedTotal) }} con ubicación.
+          </strong>
+          Acota el período, el estado o el tipo para ver el resto. Los totales y la concentración por
+          sector los consideran todos.
+        </app-notice>
       }
     }
 
@@ -101,21 +85,40 @@
           </mat-button-toggle-group>
         </div>
 
-        <app-requests-map
-          [hidden]="view() !== 'map'"
-          [points]="points()"
-          [busy]="busy()"
-          [fitKey]="fitKey()"
-          [visible]="view() === 'map'"
-        >
-          @if (emptyReason(); as reason) {
-            <div class="map-page__overlay">
-              <div class="map-page__overlay-box" role="status">
-                <ng-container *ngTemplateOutlet="emptyMessage; context: { $implicit: reason }" />
+        <!-- Leaflet se descarga al elegir la vista Mapa: la lista y los totales no lo necesitan -->
+        @defer (when view() === 'map') {
+          <app-requests-map
+            [hidden]="view() !== 'map'"
+            [points]="points()"
+            [busy]="busy()"
+            [fitKey]="fitKey()"
+            [visible]="view() === 'map'"
+          >
+            @if (emptyReason(); as reason) {
+              <div class="map-page__overlay">
+                <div class="map-page__overlay-box" role="status">
+                  <ng-container *ngTemplateOutlet="emptyMessage; context: { $implicit: reason }" />
+                </div>
               </div>
+            }
+          </app-requests-map>
+        } @placeholder {
+          @if (view() === 'map') {
+            <div class="map-page__map-placeholder" role="status">
+              <app-skeleton shape="chart" />
+              <span class="cdk-visually-hidden">Cargando el mapa</span>
             </div>
           }
-        </app-requests-map>
+        } @error {
+          <app-state
+            variant="inset"
+            tone="error"
+            icon="cloud_off"
+            heading="No pudimos cargar el mapa"
+            message="Usa la vista Lista para ver los trámites."
+            [headingLevel]="null"
+          />
+        }
 
         @if (view() === 'map') {
           <app-report-map-legend />
@@ -126,7 +129,7 @@
         } @else if (points().length) {
           <app-report-map-list [points]="points()" [busy]="busy()" [resetKey]="fitKey()" />
         } @else {
-          <app-report-skeleton />
+          <app-skeleton />
         }
       </section>
 
@@ -147,10 +150,15 @@
               Considera todos los trámites filtrados, también los que no aparecen en el mapa.
             </p>
           } @else {
-            <p class="map-page__muted">No hay trámites para estos filtros.</p>
+            <app-state
+              variant="compact"
+              icon="search_off"
+              heading="No hay trámites para estos filtros."
+              [headingLevel]="null"
+            />
           }
         } @else {
-          <app-report-skeleton />
+          <app-skeleton />
         }
       </section>
     </div>

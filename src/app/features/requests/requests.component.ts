@@ -126,6 +126,15 @@ import {
 import { ImageSelection } from './image-selection';
 import { NEW_REQUEST_FRAGMENT, isClosedStatus } from './requests.constants';
 import { RequestsService } from './requests.service';
+import {
+  FormErrorItem,
+  FormErrorSummaryComponent,
+  formErrors,
+} from '../../shared/components/form-error-summary/form-error-summary.component';
+import { NoticeComponent } from '../../shared/components/notice/notice.component';
+import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
+import { ResponsiveListComponent } from '../../shared/components/responsive-list/responsive-list.component';
+import { StateComponent } from '../../shared/components/state/state.component';
 import { RequestLocationMapComponent } from './request-location-map.component';
 import {
   COMMUNE_SECTORS,
@@ -135,6 +144,7 @@ import {
   mapUrl,
   roundCoordinate,
 } from './request-location';
+import { provideSpanishPaginator } from '../../shared/i18n/spanish-paginator-intl';
 
 type LoadState = 'loading' | 'ready' | 'error';
 type LoadQuery = 'catalog' | 'requests' | 'transitions';
@@ -157,6 +167,7 @@ const STAFF_COLUMNS = ['tipo', 'descripcion', 'solicitante', 'responsable', 'est
     MatPaginator,
     MatSort,
     MatSortHeader,
+    FormErrorSummaryComponent,
     MatDatepickerModule,
     MatDialogActions,
     MatDialogClose,
@@ -173,6 +184,8 @@ const STAFF_COLUMNS = ['tipo', 'descripcion', 'solicitante', 'responsable', 'est
     RequestAssigneeComponent,
     RequestDescriptionComponent,
     RequestExportComponent,
+    NoticeComponent,
+    PageHeaderComponent,
     RequestImageFieldComponent,
     RequestListFiltersComponent,
     RequestPrivacyNoticeComponent,
@@ -180,10 +193,16 @@ const STAFF_COLUMNS = ['tipo', 'descripcion', 'solicitante', 'responsable', 'est
     RequestQueueComponent,
     RequestLocationMapComponent,
     RequestStatusBadgeComponent,
+    ResponsiveListComponent,
     RouterLink,
     SlaIndicatorComponent,
+    StateComponent,
   ],
-  providers: [provideNativeDateAdapter(), { provide: MAT_DATE_LOCALE, useValue: 'es-CL' }],
+  providers: [
+    provideNativeDateAdapter(),
+    { provide: MAT_DATE_LOCALE, useValue: 'es-CL' },
+    provideSpanishPaginator(),
+  ],
   templateUrl: './requests.component.html',
   styleUrl: './requests.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -309,7 +328,76 @@ export class RequestsComponent {
       (this.isFuncionario() && this.transitionsState() === 'error'),
   );
 
+  protected readonly recoveryMessage = computed(() =>
+    this.statusChangeReloadFailed()
+      ? 'El cambio se guardó, pero no pudimos actualizar la lista.'
+      : 'No pudimos cargar la información de trámites. Intenta nuevamente.',
+  );
+  /** Vacío del listado según la cola y los filtros, con la acción que lo resuelve. */
+  protected readonly emptyState = computed<{
+    icon: string;
+    heading: string;
+    message: string;
+    action: 'clear' | 'contactDue' | 'unassigned' | null;
+  }>(() => {
+    const query = this.query();
+    if (query.contactDue && this.isNarrowed()) {
+      return {
+        icon: 'search_off',
+        heading: 'No hay contactos pendientes con la búsqueda o los filtros actuales.',
+        message: '',
+        action: 'clear',
+      };
+    }
+    if (query.contactDue) {
+      const scope =
+        query.assignee === 'me'
+          ? ' entre tus asignados'
+          : query.assignee === 'none'
+            ? ' entre los trámites sin asignar'
+            : '';
+      return {
+        icon: 'event_available',
+        heading: `No hay contactos pendientes${scope}.`,
+        message: '',
+        action: 'contactDue',
+      };
+    }
+    if (this.isNarrowed()) {
+      return {
+        icon: 'search_off',
+        heading: 'Ningún trámite coincide con la búsqueda o los filtros.',
+        message: '',
+        action: 'clear',
+      };
+    }
+    if (query.assignee === 'me') {
+      return {
+        icon: 'assignment_ind',
+        heading: 'No tienes trámites asignados.',
+        message: 'Toma uno desde "Sin asignar" para empezar a atenderlo.',
+        action: 'unassigned',
+      };
+    }
+    if (query.assignee === 'none') {
+      return {
+        icon: 'task_alt',
+        heading: 'Todos los trámites tienen responsable.',
+        message: '',
+        action: null,
+      };
+    }
+    return {
+      icon: 'inbox',
+      heading: this.isStaff() ? 'Aún no hay trámites ingresados.' : 'Aún no has ingresado trámites.',
+      message: '',
+      action: null,
+    };
+  });
+
   protected readonly isSubmitting = signal(false);
+  /** Resumen de errores del último intento de envío; vacío si no hubo errores de campos. */
+  protected readonly formErrors = signal<FormErrorItem[]>([]);
   protected readonly submitError = signal<string | null>(null);
   protected readonly submittedTypeUnavailable = signal(false);
   protected readonly attachment = new ImageSelection();
@@ -976,9 +1064,11 @@ export class RequestsComponent {
       )
     ) {
       this.locationForm.markAllAsTouched();
+      this.formErrors.set(this.collectFormErrors());
       return;
     }
 
+    this.formErrors.set([]);
     this.isSubmitting.set(true);
     this.submitError.set(null);
     this.submittedTypeUnavailable.set(false);
@@ -1020,6 +1110,24 @@ export class RequestsComponent {
         );
       },
     });
+  }
+
+  private collectFormErrors(): FormErrorItem[] {
+    const { procedureType, description, address } = this.createForm.controls;
+    const errors = formErrors([
+      { control: procedureType, target: 'request-procedure-type', text: 'Selecciona el tipo de trámite.' },
+      { control: description, target: 'request-description', text: 'Describe el trámite.' },
+      { control: address, target: 'request-address', text: 'Indica la dirección o ubicación.' },
+    ]);
+    if (this.locationForm.hasError('pointRequired')) {
+      errors.push({
+        target: 'request-location-mode',
+        text: 'Marca el punto, obtén tu ubicación o escribe las coordenadas.',
+      });
+    } else if (this.locationForm.hasError('outsideCommune')) {
+      errors.push({ target: 'request-location-mode', text: 'El punto está fuera de la comuna.' });
+    }
+    return errors;
   }
 
   private updateCreateControls(): void {

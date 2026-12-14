@@ -52,17 +52,17 @@
     <div class="kpis__error">
       @switch (failure.kind) {
         @case ('unavailable') {
-          <app-home-state
+          <app-state variant="compact" [headingLevel]="null"
             icon="cloud_off"
             tone="error"
             heading="Indicadores no disponibles"
             [message]="'El servicio de reportes no responde. ' + retryHint()"
           >
             <ng-container *ngTemplateOutlet="retryButton" />
-          </app-home-state>
+          </app-state>
         }
         @case ('forbidden') {
-          <app-home-state
+          <app-state variant="compact" [headingLevel]="null"
             icon="lock"
             tone="error"
             heading="Sin acceso a los indicadores"
@@ -70,14 +70,14 @@
           />
         }
         @default {
-          <app-home-state
+          <app-state variant="compact" [headingLevel]="null"
             icon="wifi_off"
             tone="error"
             heading="No se pudieron cargar los indicadores"
             [message]="'Revisa tu conexión. ' + retryHint()"
           >
             <ng-container *ngTemplateOutlet="retryButton" />
-          </app-home-state>
+          </app-state>
         }
       }
     </div>

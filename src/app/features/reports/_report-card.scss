@@ -1,5 +1,4 @@
 @use 'tokens' as *;
-@use 'feedback-state';
 
 // Tarjeta de reportería, compartida por las pestañas Indicadores y Mapa de trámites
 @mixin report-card {
@@ -16,30 +15,4 @@
   @media (min-width: $breakpoint-md) {
     padding: $space-6;
   }
-}
-
-// Aviso de datos parciales o desactualizados
-@mixin report-notice {
-  display: flex;
-  align-items: flex-start;
-  gap: $space-3;
-  margin: 0;
-  padding: $space-3 $space-4;
-  border: $border-width solid var(--bd-container-border);
-  border-radius: $radius-base;
-  background-color: var(--bd-accent-container);
-
-  mat-icon {
-    flex-shrink: 0;
-    color: var(--bd-accent-text);
-  }
-}
-
-// Aviso centrado cuando una fuente no responde, igual que el error del detalle del trámite
-@mixin report-state {
-  @include feedback-state.feedback-state;
-}
-
-@mixin report-state-icon {
-  @include feedback-state.feedback-state-icon;
 }

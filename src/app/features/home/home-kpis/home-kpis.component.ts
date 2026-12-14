@@ -19,7 +19,7 @@ import { formatClock } from '../../reports/report-format';
 import { ReportKpiTilesComponent } from '../../reports/report-kpi-tiles/report-kpi-tiles.component';
 import { RequestDatePipe } from '../../requests/request-date.pipe';
 import { blockView } from '../home-block-view';
-import { HomeStateComponent } from '../home-state/home-state.component';
+import { StateComponent } from '../../../shared/components/state/state.component';
 
 /** La ventana de /reports por omisión: lo que cambia en el día. */
 const RANGE: ReportRange = 'last24h';
@@ -32,7 +32,7 @@ const RANGE: ReportRange = 'last24h';
 @Component({
   selector: 'app-home-kpis',
   imports: [
-    HomeStateComponent,
+    StateComponent,
     MatButton,
     MatIcon,
     NgTemplateOutlet,

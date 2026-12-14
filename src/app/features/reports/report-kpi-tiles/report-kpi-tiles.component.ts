@@ -7,7 +7,7 @@ import {
 } from '../../../shared/models/report.model';
 import { formatDuration } from '../../requests/duration';
 import { RANGE_LABELS, RANGE_PHRASES, formatCount, formatPercent, plural } from '../report-format';
-import { ReportSkeletonComponent } from '../report-skeleton/report-skeleton.component';
+import { SkeletonComponent } from '../../../shared/components/skeleton/skeleton.component';
 
 interface Tile {
   label: string;
@@ -19,7 +19,7 @@ interface Tile {
 /** Indicadores resumidos de report. Sin `kpis` muestra la silueta; la región que lo contiene marca aria-busy. */
 @Component({
   selector: 'app-report-kpi-tiles',
-  imports: [ReportSkeletonComponent],
+  imports: [SkeletonComponent],
   template: `
     @if (kpis()) {
       <dl class="kpi-tiles">
@@ -38,7 +38,7 @@ interface Tile {
     } @else {
       <div class="kpi-tiles">
         @for (tile of [1, 2, 3, 4]; track tile) {
-          <div class="kpi-tile"><app-report-skeleton shape="tile" /></div>
+          <div class="kpi-tile"><app-skeleton shape="tile" /></div>
         }
       </div>
     }

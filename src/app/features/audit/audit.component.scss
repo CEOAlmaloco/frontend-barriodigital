@@ -19,30 +19,6 @@ $content-max-width: 1200px;
   }
 }
 
-.audit__head {
-  display: flex;
-  flex-direction: column;
-  gap: $space-1;
-
-  h1 {
-    margin: 0;
-
-    &:focus-visible {
-      outline: $border-width-strong solid var(--bd-primary-dark);
-      outline-offset: $space-1;
-    }
-  }
-
-  p {
-    margin: 0;
-  }
-}
-
-.audit__lead {
-  max-width: $measure-body;
-  color: var(--bd-text-muted);
-}
-
 .audit__tabs {
   --mat-tab-active-label-text-color: var(--bd-primary);
   --mat-tab-active-focus-label-text-color: var(--bd-primary);

@@ -1,0 +1,92 @@
+@use 'tokens' as *;
+
+$field-min-width: 180px;
+
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+  min-width: 0;
+}
+
+.filter-panel__bar {
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+}
+
+// Sin búsqueda, desde md la barra solo tendría el botón oculto
+@media (min-width: $breakpoint-md) {
+  :host(:not(.filter-panel--search)) .filter-panel__bar {
+    display: none;
+  }
+}
+
+.filter-panel__toggle {
+  flex: none;
+
+  @media (min-width: $breakpoint-md) {
+    display: none;
+  }
+}
+
+.filter-panel__count {
+  display: inline-grid;
+  min-width: 20px;
+  height: 20px;
+  margin-inline-start: $space-1;
+  padding-inline: $space-1;
+  place-items: center;
+  border-radius: 10px;
+  background-color: var(--bd-primary);
+  color: var(--bd-on-primary);
+  font-size: 12px;
+  font-weight: $font-weight-semibold;
+  line-height: 1;
+}
+
+// Móvil: el panel se pliega para que el listado quede a la vista. Desde md: siempre visible
+.filter-panel__collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  margin-block-start: -$space-4;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      grid-template-rows $transition-entrance,
+      margin $transition-entrance,
+      visibility $transition-entrance;
+  }
+
+  &--open {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    margin-block-start: 0;
+  }
+
+  @media (min-width: $breakpoint-md) {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    margin-block-start: 0;
+  }
+}
+
+.filter-panel__fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: $space-4;
+  min-height: 0;
+  overflow: hidden;
+  // El label flotante del outline sobresale 8 px por arriba
+  padding-block-start: $space-2;
+
+  @media (min-width: $breakpoint-sm) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (min-width: $breakpoint-md) {
+    grid-template-columns: repeat(auto-fit, minmax($field-min-width, 1fr));
+    overflow: visible;
+  }
+}
