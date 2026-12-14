@@ -9,7 +9,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatButtonToggle, MatButtonToggleGroup } from '@angular/material/button-toggle';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
@@ -19,8 +19,10 @@ import { MatInput } from '@angular/material/input';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTableModule } from '@angular/material/table';
+import { MatTabsModule } from '@angular/material/tabs';
 import { MatTooltip } from '@angular/material/tooltip';
-import { Subject, catchError, of, switchMap, tap } from 'rxjs';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { Subject, catchError, map, of, switchMap, tap } from 'rxjs';
 
 import { CatalogService } from '../../core/catalog/catalog.service';
 import { ProcedureType } from '../../shared/models/procedure-type.model';
@@ -30,19 +32,34 @@ import { NoticeComponent } from '../../shared/components/notice/notice.component
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
 import { StateComponent } from '../../shared/components/state/state.component';
 import { failureCopy } from '../../shared/utils/failure-copy';
+import { AdminKafkaPanelComponent } from './admin-kafka-panel/admin-kafka-panel.component';
 import { AdminKpiComponent } from './admin-kpi/admin-kpi.component';
+import { AdminMqPanelComponent } from './admin-mq-panel/admin-mq-panel.component';
 import {
   ProcedureTypeDialogComponent,
   ProcedureTypeDialogData,
   ProcedureTypeDialogResult,
 } from './procedure-type-dialog/procedure-type-dialog.component';
 
+type AdminSection = 'catalog' | 'rabbitmq' | 'kafka';
 type CatalogFilter = 'todos' | 'activos' | 'inactivos';
+
+const SECTIONS: readonly { value: AdminSection; label: string; icon: string }[] = [
+  { value: 'catalog', label: 'Catálogo', icon: 'category' },
+  { value: 'rabbitmq', label: 'RabbitMQ', icon: 'inbox' },
+  { value: 'kafka', label: 'Kafka', icon: 'hub' },
+];
+
+function toSection(value: string | null): AdminSection {
+  return SECTIONS.some((section) => section.value === value) ? (value as AdminSection) : 'catalog';
+}
 
 @Component({
   selector: 'app-admin',
   imports: [
+    AdminKafkaPanelComponent,
     AdminKpiComponent,
+    AdminMqPanelComponent,
     NoticeComponent,
     PageHeaderComponent,
     StateComponent,
@@ -58,11 +75,13 @@ type CatalogFilter = 'todos' | 'activos' | 'inactivos';
     MatProgressSpinner,
     MatSuffix,
     MatTableModule,
+    MatTabsModule,
     MatTooltip,
+    RouterLink,
   ],
   templateUrl: './admin.component.html',
   styleUrl: './admin.component.scss',
-  // _admin-section.scss ajusta clases internas de Angular Material (tabla, toggles, botones).
+  // Las clases admin-* son compartidas por los paneles y los diálogos de detalle: se cargan una vez.
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -78,6 +97,12 @@ export class AdminComponent {
     ProcedureTypeDialogResult
   > | null = null;
   private readonly savedOperation = signal<'create' | 'edit' | null>(null);
+
+  protected readonly sections = SECTIONS;
+  protected readonly section = toSignal(
+    inject(ActivatedRoute).queryParamMap.pipe(map((params) => toSection(params.get('section')))),
+    { initialValue: 'catalog' as AdminSection },
+  );
 
   protected readonly columns = ['tipo', 'estado', 'cupo', 'disponible', 'plazo', 'acciones'];
   protected readonly catalogFilters: readonly { value: CatalogFilter; label: string }[] = [
