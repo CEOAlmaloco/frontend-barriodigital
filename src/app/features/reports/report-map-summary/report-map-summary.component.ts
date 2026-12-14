@@ -3,7 +3,7 @@ import { MatIcon } from '@angular/material/icon';
 
 import { ReportMapPoints, ReportRange } from '../../../shared/models/report.model';
 import { RANGE_LABELS, formatCount, formatPercent } from '../report-format';
-import { ReportSkeletonComponent } from '../report-skeleton/report-skeleton.component';
+import { SkeletonComponent } from '../../../shared/components/skeleton/skeleton.component';
 
 type Tone = 'primary' | 'secondary' | 'accent' | 'neutral';
 
@@ -18,7 +18,7 @@ interface SummaryTile {
 /** Totales del mapa: cuántos trámites cumplen los filtros y cuántos se pueden ubicar. */
 @Component({
   selector: 'app-report-map-summary',
-  imports: [MatIcon, ReportSkeletonComponent],
+  imports: [MatIcon, SkeletonComponent],
   template: `
     @if (tiles(); as tiles) {
       <dl class="summary">
@@ -38,7 +38,7 @@ interface SummaryTile {
     } @else {
       <div class="summary">
         @for (tile of [1, 2, 3]; track tile) {
-          <div class="summary__tile"><app-report-skeleton shape="tile" /></div>
+          <div class="summary__tile"><app-skeleton shape="tile" /></div>
         }
       </div>
     }

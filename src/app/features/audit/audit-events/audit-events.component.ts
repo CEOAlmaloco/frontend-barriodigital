@@ -34,9 +34,13 @@ import {
   AuditEvent,
   AuditResourceType,
 } from '../../../shared/models/audit.model';
+import { FilterPanelComponent } from '../../../shared/components/filter-panel/filter-panel.component';
+import { StateComponent } from '../../../shared/components/state/state.component';
+import { SkeletonComponent } from '../../../shared/components/skeleton/skeleton.component';
 import { Page } from '../../../shared/models/page.model';
 import { ROLE_LABELS, Role } from '../../../shared/models/role';
-import { failureKind } from '../../../shared/utils/http-failure';
+import { FailureCopy, FailureSubject, failureCopy } from '../../../shared/utils/failure-copy';
+import { FailureKind, failureKind } from '../../../shared/utils/http-failure';
 import { toDateKey } from '../../requests/date-key';
 import { ActorFilter } from '../audit-event-detail/audit-event-detail.component';
 import { AuditEventResultsComponent } from '../audit-event-results/audit-event-results.component';
@@ -47,7 +51,6 @@ import {
   toAuditEventView,
 } from '../audit-event-view';
 import { AuditRefreshComponent } from '../audit-refresh/audit-refresh.component';
-import { AuditStateComponent } from '../audit-state/audit-state.component';
 import {
   ACTOR_ROLES,
   AUDIT_PAGE_SIZES,
@@ -63,8 +66,9 @@ import {
   toEventsUrlParams,
 } from '../audit-query';
 import { chileDateKey, chileDateTime } from '../audit-time';
+import { provideSpanishPaginator } from '../../../shared/i18n/spanish-paginator-intl';
 
-export type EventsFailure = 'unavailable' | 'forbidden' | 'invalid' | 'generic';
+export type EventsFailure = FailureKind | 'invalid';
 
 type ResultState =
   { status: 'loading' } | { status: 'ready' } | { status: 'error'; kind: EventsFailure };
@@ -73,29 +77,18 @@ type LoadResult = { page: Page<AuditEvent> } | { error: unknown };
 
 const DESKTOP_QUERY = '(min-width: 768px)';
 
-const EVENTS_FAILURES: Readonly<
-  Record<EventsFailure, { icon: string; heading: string; message: string }>
-> = {
-  unavailable: {
-    icon: 'cloud_off',
-    heading: 'La auditoría no está disponible',
-    message: 'El servicio de auditoría no responde. Tus filtros se mantienen.',
-  },
-  forbidden: {
-    icon: 'lock',
-    heading: 'No tienes acceso a la auditoría',
-    message: 'Tu rol no permite consultar esta información.',
-  },
-  invalid: {
-    icon: 'filter_alt_off',
-    heading: 'No se pudo aplicar la búsqueda',
-    message: 'Algún filtro no es válido. Límpialos e inténtalo de nuevo.',
-  },
-  generic: {
-    icon: 'cloud_off',
-    heading: 'No pudimos cargar los eventos',
-    message: 'Revisa tu conexión e inténtalo de nuevo.',
-  },
+const EVENTS_SUBJECT: FailureSubject = {
+  unavailable: 'La auditoría no está disponible',
+  unavailableMessage: 'El servicio de auditoría no responde. Tus filtros se mantienen.',
+  forbidden: 'No tienes acceso a la auditoría',
+  generic: 'No pudimos cargar los eventos',
+};
+
+const INVALID_FAILURE: FailureCopy = {
+  icon: 'filter_alt_off',
+  heading: 'No se pudo aplicar la búsqueda',
+  message: 'Algún filtro no es válido. Límpialos e inténtalo de nuevo.',
+  retry: false,
 };
 
 /**
@@ -107,7 +100,7 @@ const EVENTS_FAILURES: Readonly<
   imports: [
     AuditEventResultsComponent,
     AuditRefreshComponent,
-    AuditStateComponent,
+    FilterPanelComponent,
     MatButton,
     MatChipsModule,
     MatDatepickerModule,
@@ -118,8 +111,14 @@ const EVENTS_FAILURES: Readonly<
     MatProgressBar,
     MatSelectModule,
     ReactiveFormsModule,
+    SkeletonComponent,
+    StateComponent,
   ],
-  providers: [provideNativeDateAdapter(), { provide: MAT_DATE_LOCALE, useValue: 'es-CL' }],
+  providers: [
+    provideNativeDateAdapter(),
+    { provide: MAT_DATE_LOCALE, useValue: 'es-CL' },
+    provideSpanishPaginator(),
+  ],
   templateUrl: './audit-events.component.html',
   styleUrl: './audit-events.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -151,17 +150,18 @@ export class AuditEventsComponent {
   protected readonly state = signal<ResultState>({ status: 'loading' });
   protected readonly page = signal<Page<AuditEvent> | null>(null);
   protected readonly expanded = signal<string | null>(null);
-  protected readonly filtersOpen = signal(false);
   protected readonly consultedAt = signal<string | null>(null);
   private readonly selectedActorName = signal<{ id: string; name: string } | null>(null);
 
+  protected readonly invalidFailure = INVALID_FAILURE;
   protected readonly failure = computed(() => {
     const state = this.state();
     return state.status === 'error' ? state.kind : null;
   });
   protected readonly failureText = computed(() => {
     const kind = this.failure();
-    return kind ? EVENTS_FAILURES[kind] : null;
+    if (!kind) return null;
+    return kind === 'invalid' ? INVALID_FAILURE : failureCopy(kind, EVENTS_SUBJECT);
   });
   protected readonly views = computed<AuditEventView[]>(() =>
     (this.page()?.content ?? []).map(toAuditEventView),

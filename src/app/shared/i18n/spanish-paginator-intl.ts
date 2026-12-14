@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Provider } from '@angular/core';
 import { MatPaginatorIntl } from '@angular/material/paginator';
 
 const numberFormat = new Intl.NumberFormat('es-CL');
@@ -19,4 +19,12 @@ export class SpanishPaginatorIntl extends MatPaginatorIntl {
     const end = Math.min(start + pageSize, length);
     return `${numberFormat.format(start + 1)} – ${numberFormat.format(end)} de ${numberFormat.format(length)}`;
   };
+}
+
+/**
+ * Paginador en español para los componentes que usan mat-paginator. Va en el componente y no en app.config
+ * para que el paginador de Material no entre en la carga inicial.
+ */
+export function provideSpanishPaginator(): Provider {
+  return { provide: MatPaginatorIntl, useClass: SpanishPaginatorIntl };
 }

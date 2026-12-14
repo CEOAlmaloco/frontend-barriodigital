@@ -1,31 +1,10 @@
 <section class="audit__card events__filters" aria-labelledby="events-filters-title">
   <h2 id="events-filters-title" class="cdk-visually-hidden">Filtros</h2>
 
-  @if (!wide()) {
-    <button
-      matButton="outlined"
-      type="button"
-      class="events__toggle"
-      aria-controls="audit-filters-panel"
-      [attr.aria-expanded]="filtersOpen()"
-      (click)="filtersOpen.set(!filtersOpen())"
-    >
-      <mat-icon aria-hidden="true">tune</mat-icon>
-      Filtros
-      @if (activeCount()) {
-        <span class="events__count">
-          {{ activeCount() }}<span class="cdk-visually-hidden"> activos</span>
-        </span>
-      }
-    </button>
-  }
-
-  <div
-    id="audit-filters-panel"
-    class="events__panel"
-    role="group"
-    aria-label="Filtros de la búsqueda"
-    [hidden]="!wide() && !filtersOpen()"
+  <app-filter-panel
+    panelId="audit-filters-panel"
+    label="Filtros de la búsqueda"
+    [activeCount]="activeCount()"
     [formGroup]="form"
   >
     <mat-form-field subscriptSizing="dynamic">
@@ -89,39 +68,40 @@
         <mat-error>Usa el formato dd-mm-aaaa</mat-error>
       }
     </mat-form-field>
-  </div>
 
-  @if (query().period === 'recent' || query().actorId || activeCount()) {
-    <div class="events__active">
-      <mat-chip-set aria-label="Filtros activos" class="events__chips">
-        @if (query().period === 'recent') {
-          <mat-chip class="events__chip" (removed)="removePeriod()">
-            Últimos {{ recentDays }} días
-            <button
-              matChipRemove
-              [attr.aria-label]="'Quitar el período de los últimos ' + recentDays + ' días'"
-            >
-              <mat-icon>cancel</mat-icon>
-            </button>
-          </mat-chip>
+
+    @if (query().period === 'recent' || query().actorId || activeCount()) {
+      <div filterPanelFooter class="events__active">
+        <mat-chip-set aria-label="Filtros activos" class="events__chips">
+          @if (query().period === 'recent') {
+            <mat-chip class="events__chip" (removed)="removePeriod()">
+              Últimos {{ recentDays }} días
+              <button
+                matChipRemove
+                [attr.aria-label]="'Quitar el período de los últimos ' + recentDays + ' días'"
+              >
+                <mat-icon>cancel</mat-icon>
+              </button>
+            </mat-chip>
+          }
+          @if (actorName(); as name) {
+            <mat-chip class="events__chip" (removed)="removeActor()">
+              <span class="events__chip-text">Actor: {{ name }}</span>
+              <button matChipRemove [attr.aria-label]="'Quitar el filtro por ' + name">
+                <mat-icon>cancel</mat-icon>
+              </button>
+            </mat-chip>
+          }
+        </mat-chip-set>
+        @if (activeCount()) {
+          <button matButton type="button" class="events__clear" (click)="clearFilters()">
+            <mat-icon aria-hidden="true">filter_alt_off</mat-icon>
+            Limpiar filtros
+          </button>
         }
-        @if (actorName(); as name) {
-          <mat-chip class="events__chip" (removed)="removeActor()">
-            <span class="events__chip-text">Actor: {{ name }}</span>
-            <button matChipRemove [attr.aria-label]="'Quitar el filtro por ' + name">
-              <mat-icon>cancel</mat-icon>
-            </button>
-          </mat-chip>
-        }
-      </mat-chip-set>
-      @if (activeCount()) {
-        <button matButton type="button" class="events__clear" (click)="clearFilters()">
-          <mat-icon aria-hidden="true">filter_alt_off</mat-icon>
-          Limpiar filtros
-        </button>
-      }
-    </div>
-  }
+      </div>
+    }
+  </app-filter-panel>
 </section>
 
 <section
@@ -158,38 +138,32 @@
     />
   }
 
-  @if (failure(); as kind) {
-    <app-audit-state
-      [error]="true"
-      [icon]="failureText()!.icon"
-      [heading]="failureText()!.heading"
-      [message]="failureText()!.message"
+  @if (failureText(); as failure) {
+    <app-state
+      variant="inset"
+      tone="error"
+      [icon]="failure.icon"
+      [heading]="failure.heading"
+      [message]="failure.message"
     >
-      @if (kind === 'invalid') {
+      @if (failure === invalidFailure) {
         <button matButton="filled" type="button" (click)="clearFilters()">
           <mat-icon aria-hidden="true">filter_alt_off</mat-icon>
           Limpiar filtros
         </button>
-      } @else if (kind !== 'forbidden') {
+      } @else if (failure.retry) {
         <button matButton="filled" type="button" (click)="retry()">
           <mat-icon aria-hidden="true">refresh</mat-icon>
           Reintentar
         </button>
       }
-    </app-audit-state>
+    </app-state>
   } @else {
     @if (page() === null) {
-      <ul class="events__skeleton" aria-hidden="true">
-        @for (row of [1, 2, 3, 4, 5]; track row) {
-          <li>
-            <span class="events__bone events__bone--short"></span>
-            <span class="events__bone"></span>
-            <span class="events__bone events__bone--mid"></span>
-          </li>
-        }
-      </ul>
+      <app-skeleton class="events__skeleton" />
     } @else if (views().length === 0) {
-      <app-audit-state
+      <app-state
+        variant="inset"
         icon="search_off"
         heading="Sin eventos para estos filtros"
         message="Amplía el rango de fechas o quita algún filtro."
@@ -200,7 +174,7 @@
             Limpiar filtros
           </button>
         }
-      </app-audit-state>
+      </app-state>
     } @else {
       <app-audit-event-results
         [views]="views()"

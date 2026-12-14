@@ -10,6 +10,12 @@ import {
 } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
 
+import { StateComponent } from '../../../shared/components/state/state.component';
+import {
+  TimelineComponent,
+  TimelineTone,
+} from '../../../shared/components/timeline/timeline.component';
+
 import { activityText } from '../activity-summary';
 import { RequestCommentPhotoComponent } from '../request-comment-photo/request-comment-photo.component';
 import { RequestActivityEvent, RequestActivityKind } from '../requests.service';
@@ -37,7 +43,7 @@ const CHANNEL_ICONS: Record<string, string> = {
 
 @Component({
   selector: 'app-request-timeline',
-  imports: [DatePipe, MatIcon, RequestCommentPhotoComponent],
+  imports: [DatePipe, MatIcon, RequestCommentPhotoComponent, StateComponent, TimelineComponent],
   templateUrl: './request-timeline.component.html',
   styleUrl: './request-timeline.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -76,7 +82,14 @@ export class RequestTimelineComponent {
     return [...this.events()]
       .reverse()
       .filter((event) => filter === 'TODOS' || event.kind === filter)
-      .map((event) => ({ event, text: activityText(event), photo: this.photoContext(event) }));
+      .map((event) => ({
+        id: event.id,
+        icon: this.icon(event),
+        tone: this.tone(event),
+        event,
+        text: activityText(event),
+        photo: this.photoContext(event),
+      }));
   });
 
   protected icon(event: RequestActivityEvent): string {
@@ -97,7 +110,7 @@ export class RequestTimelineComponent {
     }
   }
 
-  protected tone(event: RequestActivityEvent): string {
+  protected tone(event: RequestActivityEvent): TimelineTone {
     if (event.kind === 'GESTION') return 'secondary';
     if (event.kind === 'ASIGNACION') return 'accent';
     if (event.toStatus === 'RECHAZADO') return 'error';

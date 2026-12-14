@@ -1,0 +1,56 @@
+@use 'tokens' as *;
+
+:host {
+  display: inline-flex;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-1;
+  padding: $space-1 $space-2;
+  border: $border-width solid var(--bd-container-border);
+  border-radius: $radius-base;
+  font-size: calc(#{$font-label} * var(--bd-text-scale, 1));
+  font-weight: $font-weight-medium;
+  line-height: 1.2;
+  white-space: nowrap;
+
+  mat-icon {
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
+  }
+}
+
+.badge--neutral {
+  background-color: var(--bd-primary-container);
+  color: var(--bd-primary-dark);
+}
+
+.badge--secondary {
+  background-color: var(--bd-secondary-container);
+  color: var(--bd-secondary);
+}
+
+.badge--success {
+  background-color: var(--bd-success-container);
+  color: var(--bd-success-text);
+}
+
+.badge--warning {
+  background-color: var(--bd-accent-container);
+  color: var(--bd-accent-text);
+}
+
+.badge--error {
+  background-color: var(--bd-error-container);
+  color: var(--bd-error-text);
+}
+
+.badge--plain {
+  padding-inline: 0;
+  border-color: transparent;
+  color: var(--bd-text-muted);
+  font-weight: $font-weight-regular;
+}

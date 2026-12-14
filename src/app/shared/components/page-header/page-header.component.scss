@@ -1,0 +1,44 @@
+@use 'tokens' as *;
+
+:host {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: $space-3 $space-4;
+}
+
+.page-header__text {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 320px;
+  flex-direction: column;
+  gap: $space-2;
+}
+
+.page-header__title {
+  margin: 0;
+  overflow-wrap: anywhere;
+
+  &:focus-visible {
+    outline: $border-width-strong solid var(--bd-primary-dark);
+    outline-offset: $space-1;
+  }
+}
+
+.page-header__description {
+  max-width: $measure-body;
+  margin: 0;
+  color: var(--bd-text-muted);
+}
+
+.page-header__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-2;
+
+  &:empty {
+    display: none;
+  }
+}

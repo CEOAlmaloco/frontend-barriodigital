@@ -10,8 +10,6 @@ import { Observable, Subject, Subscriber, firstValueFrom, of, throwError } from 
 
 import { CatalogService } from '../../core/catalog/catalog.service';
 import { ProcedureType } from '../../shared/models/procedure-type.model';
-import { KafkaAdminService } from '../../core/kafka/kafka-admin.service';
-import { MqAdminService } from '../../core/mq/mq-admin.service';
 import { AdminComponent } from './admin.component';
 import {
   ProcedureTypeDialogComponent,
@@ -55,11 +53,6 @@ describe('AdminComponent', () => {
       providers: [
         provideRouter([{ path: '**', component: AdminComponent }]),
         { provide: CatalogService, useValue: service },
-        { provide: MqAdminService, useValue: { listQueues: () => of([]) } },
-        {
-          provide: KafkaAdminService,
-          useValue: { listTopics: () => of([]), listConsumerGroups: () => of([]) },
-        },
         {
           provide: MAT_DIALOG_DEFAULT_OPTIONS,
           useValue: { enterAnimationDuration: 0, exitAnimationDuration: 0 },
@@ -114,8 +107,6 @@ describe('AdminComponent', () => {
   it('mantiene encabezado y creación disponibles durante una única carga inicial', async () => {
     await render(() => new Subject<ProcedureType[]>());
     expect(text()).toContain('Administración');
-    expect(text()).toContain('RabbitMQ');
-    expect(text()).toContain('Kafka');
     expect(button('Nuevo tipo').disabled).toBe(false);
     expect(refreshButton()?.disabled).toBe(true);
     expect(element.querySelector('.admin-section__refresh-icon--spinning')).toBeNull();
@@ -138,7 +129,7 @@ describe('AdminComponent', () => {
     await render(() => throwError(() => new Error('sin red')));
     expect(text()).toContain('No pudimos cargar los tipos de trámite');
     expect(text()).toContain('Revisa tu conexión e inténtalo de nuevo.');
-    expect(element.querySelector('app-admin-state')?.getAttribute('role')).toBe('alert');
+    expect(element.querySelector('app-state')?.getAttribute('role')).toBe('alert');
     expect(refreshButton()).toBeNull();
     expect(button('Reintentar')).toBeTruthy();
     expect(button('Nuevo tipo')).toBeTruthy();
@@ -534,19 +525,13 @@ describe('AdminComponent', () => {
     expect(element.querySelector('[data-tone="error"]')).toBeNull();
   });
 
-  it('abre la sección indicada en la URL y vuelve al catálogo con un valor desconocido', async () => {
+  it('muestra el catálogo sin pestañas, también desde un enlace antiguo a otra sección', async () => {
     await render();
-    const router = TestBed.inject(Router);
-    await router.navigate([], { queryParams: { section: 'rabbitmq' } });
+    await TestBed.inject(Router).navigate([], { queryParams: { section: 'rabbitmq' } });
     await fixture.whenStable();
-    expect(element.querySelector('app-admin-mq-panel')).not.toBeNull();
-    expect(element.querySelector('a[mat-tab-link].mdc-tab--active')?.textContent).toContain(
-      'RabbitMQ',
-    );
-    await router.navigate([], { queryParams: { section: 'otra' } });
-    await fixture.whenStable();
-    expect(element.querySelector('app-admin-mq-panel')).toBeNull();
+    expect(element.querySelector('[mat-tab-nav-bar]')).toBeNull();
     expect(text()).toContain('Tipos de trámite');
+    expect(text()).not.toMatch(/RabbitMQ|Kafka/);
   });
 
   it.each([
@@ -564,7 +549,7 @@ describe('AdminComponent', () => {
     ],
   ] as const)('sin datos y con %s explica la causa', async (status, heading, message, retry) => {
     await render(() => throwError(() => new HttpErrorResponse({ status })));
-    const state = element.querySelector('app-admin-state')!;
+    const state = element.querySelector('app-state')!;
     expect(state.querySelector('h3')?.textContent?.trim()).toBe(heading);
     expect(state.textContent).toContain(message);
     expect(Boolean(button('Reintentar'))).toBe(retry);

@@ -19,22 +19,6 @@ $content-max-width: 1200px;
   }
 }
 
-.reports-layout__head {
-  display: flex;
-  flex-direction: column;
-  gap: $space-1;
-
-  h1,
-  p {
-    margin: 0;
-  }
-}
-
-.reports-layout__lead {
-  max-width: $measure-body;
-  color: var(--bd-text-muted);
-}
-
 // Mismas pestañas que Auditoría
 .reports-layout__tabs {
   --mat-tab-active-label-text-color: var(--bd-primary);

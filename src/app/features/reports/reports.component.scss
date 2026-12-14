@@ -38,10 +38,6 @@
   font-weight: $font-weight-semibold;
 }
 
-.reports__notice {
-  @include report-notice;
-}
-
 .reports__kpis {
   display: flex;
   flex-direction: column;
@@ -70,17 +66,4 @@
   justify-content: space-between;
   gap: $space-1 $space-3;
   font-size: $font-body-sm;
-}
-
-.reports__unavailable {
-  align-items: flex-start;
-  gap: $space-2;
-}
-
-.reports__state {
-  @include report-state;
-}
-
-.reports__state-icon {
-  @include report-state-icon;
 }

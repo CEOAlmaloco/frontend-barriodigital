@@ -25,9 +25,10 @@
     padding: $space-6 $space-8;
   }
 
+  // Texto normal: el atenuado no llega a 4,5:1 sobre el fondo primario
   p {
     margin: $space-1 0 0;
-    color: var(--bd-text-muted);
+    color: var(--bd-text);
   }
 }
 

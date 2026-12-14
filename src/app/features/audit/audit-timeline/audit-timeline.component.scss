@@ -122,95 +122,19 @@
 }
 
 .timeline {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
+  display: block;
   padding: $space-4;
-  list-style: none;
 
   @media (min-width: $breakpoint-md) {
     padding: $space-6;
   }
 }
 
-.timeline__item {
-  position: relative;
-  display: grid;
-  grid-template-columns: 40px minmax(0, 1fr);
-  gap: 0 $space-4;
-  padding-bottom: $space-6;
-
-  &:last-child {
-    padding-bottom: 0;
-  }
-
-  // Línea que une un evento con el siguiente
-  &:not(:last-child)::before {
-    position: absolute;
-    top: 44px;
-    bottom: 4px;
-    left: 19px;
-    width: 2px;
-    border-radius: 1px;
-    background-color: var(--bd-border);
-    content: '';
-  }
-}
-
-.timeline__dot {
-  display: grid;
-  width: 40px;
-  height: 40px;
-  place-items: center;
-  border: $border-width solid var(--bd-container-border);
-  border-radius: 50%;
-
-  mat-icon {
-    width: 20px;
-    height: 20px;
-    font-size: 20px;
-  }
-}
-
-.timeline__dot--primary {
-  background-color: var(--bd-primary-container);
-  color: var(--bd-primary);
-}
-
-.timeline__dot--secondary {
-  background-color: var(--bd-secondary-container);
-  color: var(--bd-secondary);
-}
-
-.timeline__dot--success {
-  background-color: var(--bd-success-container);
-  color: var(--bd-success);
-}
-
-.timeline__dot--error {
-  background-color: var(--bd-error-container);
-  color: var(--bd-error);
-}
-
-.timeline__dot--neutral {
-  border-color: var(--bd-border);
-  background-color: var(--bd-background);
-  color: var(--bd-text-muted);
-}
-
-.timeline__body {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: $space-2;
-  padding-top: $space-2;
-
-  p,
-  dl,
-  dd {
-    margin: 0;
-  }
+.timeline__headline,
+.timeline__meta,
+.timeline__fields,
+.timeline__fields dd {
+  margin: 0;
 }
 
 .timeline__headline {
@@ -262,29 +186,4 @@
 .timeline__paginator {
   border-top: $border-width solid var(--bd-border);
   background: transparent;
-}
-
-.timeline__bone {
-  display: block;
-  width: 60%;
-  height: 12px;
-  border-radius: 6px;
-  background-color: var(--bd-border);
-  animation: timeline-pulse 1.4s ease-in-out infinite;
-}
-
-.timeline__bone--short {
-  width: 35%;
-}
-
-@keyframes timeline-pulse {
-  50% {
-    opacity: 0.45;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .timeline__bone {
-    animation: none;
-  }
 }

@@ -15,35 +15,29 @@
       <app-request-detail-skeleton />
     }
     @case ('error') {
-      <section class="request-detail__card request-detail__state" role="alert">
-        <span
-          class="request-detail__state-icon request-detail__state-icon--error"
-          aria-hidden="true"
-        >
-          <mat-icon>cloud_off</mat-icon>
-        </span>
-        <h1>No pudimos cargar el trámite</h1>
-        <p>Revisa tu conexión e inténtalo de nuevo.</p>
-        <div class="request-detail__state-actions">
-          <button matButton="filled" type="button" (click)="retry()">
-            <mat-icon aria-hidden="true">refresh</mat-icon>
-            Reintentar
-          </button>
-          <a matButton [routerLink]="backLink.path">Volver a {{ backLink.label }}</a>
-        </div>
-      </section>
+      <app-state
+        tone="error"
+        icon="cloud_off"
+        heading="No pudimos cargar el trámite"
+        message="Revisa tu conexión e inténtalo de nuevo."
+        [headingLevel]="1"
+      >
+        <button matButton="filled" type="button" (click)="retry()">
+          <mat-icon aria-hidden="true">refresh</mat-icon>
+          Reintentar
+        </button>
+        <a matButton [routerLink]="backLink.path">Volver a {{ backLink.label }}</a>
+      </app-state>
     }
     @case ('not-found') {
-      <section class="request-detail__card request-detail__state">
-        <span class="request-detail__state-icon" aria-hidden="true">
-          <mat-icon>search_off</mat-icon>
-        </span>
-        <h1>Trámite no encontrado</h1>
-        <p>El enlace no corresponde a un trámite disponible para tu cuenta.</p>
-        <div class="request-detail__state-actions">
-          <a matButton="filled" [routerLink]="backLink.path">Ir a {{ backLink.label }}</a>
-        </div>
-      </section>
+      <app-state
+        icon="search_off"
+        heading="Trámite no encontrado"
+        message="El enlace no corresponde a un trámite disponible para tu cuenta."
+        [headingLevel]="1"
+      >
+        <a matButton="filled" [routerLink]="backLink.path">Ir a {{ backLink.label }}</a>
+      </app-state>
     }
     @case ('ready') {
       @if (request(); as request) {
@@ -255,13 +249,25 @@
                 >
                   @if (hasPoint()) {
                     <div class="request-detail__media-item">
-                      <app-request-location-map
-                        class="request-detail__map"
-                        [selectable]="false"
-                        [latitude]="request.latitude ?? null"
-                        [longitude]="request.longitude ?? null"
-                        [label]="'Mapa con el punto del trámite en ' + request.address"
-                      />
+                      <!-- Leaflet se descarga cuando el mapa entra en pantalla -->
+                      @defer (on viewport) {
+                        <app-request-location-map
+                          class="request-detail__map"
+                          [selectable]="false"
+                          [latitude]="request.latitude ?? null"
+                          [longitude]="request.longitude ?? null"
+                          [label]="'Mapa con el punto del trámite en ' + request.address"
+                        />
+                      } @placeholder {
+                        <div class="request-detail__map request-detail__map-placeholder">
+                          <mat-icon aria-hidden="true">map</mat-icon>
+                          <span class="cdk-visually-hidden">Cargando el mapa</span>
+                        </div>
+                      } @error {
+                        <app-notice tone="error">
+                          No pudimos cargar el mapa. La dirección sigue disponible abajo.
+                        </app-notice>
+                      }
                       <p class="request-detail__location">
                         <span class="request-detail__chip">
                           <mat-icon aria-hidden="true">{{

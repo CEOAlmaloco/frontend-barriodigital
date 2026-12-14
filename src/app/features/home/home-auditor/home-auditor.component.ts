@@ -17,7 +17,7 @@ import { HOME_PAGE_SIZE } from '../home.constants';
 import { blockView, readyData } from '../home-block-view';
 import { HomeAuditListComponent } from '../home-audit-list/home-audit-list.component';
 import { HomeBlockComponent } from '../home-block/home-block.component';
-import { HomeStateComponent } from '../home-state/home-state.component';
+import { StateComponent } from '../../../shared/components/state/state.component';
 
 /**
  * Toda operación del Admin sobre un trámite es una intervención, salvo asignar, que es su función normal
@@ -34,7 +34,7 @@ const RECENT: AuditEventsQuery = { ...DEFAULT_EVENTS_QUERY, period: 'all', size:
 /** Inicio del Auditor: solo lectura, con enlaces a /audit con los mismos filtros. */
 @Component({
   selector: 'app-home-auditor',
-  imports: [HomeAuditListComponent, HomeBlockComponent, HomeStateComponent, MatIcon, RouterLink],
+  imports: [HomeAuditListComponent, HomeBlockComponent, StateComponent, MatIcon, RouterLink],
   template: `
     <div class="home-grid home-grid--wide-start">
       <app-home-block
@@ -52,7 +52,7 @@ const RECENT: AuditEventsQuery = { ...DEFAULT_EVENTS_QUERY, period: 'all', size:
           [interventions]="true"
           [now]="interventionsAt()"
         />
-        <app-home-state
+        <app-state variant="compact" [headingLevel]="null"
           homeBlockEmpty
           icon="verified_user"
           tone="success"
@@ -72,7 +72,7 @@ const RECENT: AuditEventsQuery = { ...DEFAULT_EVENTS_QUERY, period: 'all', size:
         (refresh)="recent.refresh()"
       >
         <app-home-audit-list [events]="recentPage()?.content ?? []" [now]="recentAt()" />
-        <app-home-state homeBlockEmpty icon="history" heading="Aún no hay eventos registrados" />
+        <app-state variant="compact" [headingLevel]="null" homeBlockEmpty icon="history" heading="Aún no hay eventos registrados" />
         <a homeBlockFooter class="home-link" routerLink="/auditoria" [queryParams]="recentLink">
           Ver todos los eventos<mat-icon aria-hidden="true">arrow_forward</mat-icon>
         </a>

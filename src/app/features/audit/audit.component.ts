@@ -2,7 +2,6 @@ import { DOCUMENT } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
-  ElementRef,
   Injector,
   afterNextRender,
   inject,
@@ -14,6 +13,7 @@ import { MatIcon } from '@angular/material/icon';
 import { MatTabsModule } from '@angular/material/tabs';
 import { ActivatedRoute, Params, RouterLink } from '@angular/router';
 
+import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
 import { AuditEventsComponent } from './audit-events/audit-events.component';
 import { AuditView, readView } from './audit-query';
 import { AuditTimelineComponent } from './audit-timeline/audit-timeline.component';
@@ -24,7 +24,14 @@ import { AuditTimelineComponent } from './audit-timeline/audit-timeline.componen
  */
 @Component({
   selector: 'app-audit',
-  imports: [AuditEventsComponent, AuditTimelineComponent, MatIcon, MatTabsModule, RouterLink],
+  imports: [
+    AuditEventsComponent,
+    AuditTimelineComponent,
+    MatIcon,
+    MatTabsModule,
+    PageHeaderComponent,
+    RouterLink,
+  ],
   templateUrl: './audit.component.html',
   styleUrl: './audit.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -32,7 +39,7 @@ import { AuditTimelineComponent } from './audit-timeline/audit-timeline.componen
 export class AuditComponent {
   private readonly document = inject(DOCUMENT);
   private readonly injector = inject(Injector);
-  private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
+  private readonly header = viewChild.required(PageHeaderComponent);
 
   protected readonly view = signal<AuditView>('events');
   protected readonly links = signal<Record<AuditView, Params>>({
@@ -65,7 +72,7 @@ export class AuditComponent {
       () => {
         const active = this.document.activeElement;
         if (!active || active === this.document.body || !active.isConnected) {
-          this.heading().nativeElement.focus();
+          this.header().focus();
         }
       },
       { injector: this.injector },

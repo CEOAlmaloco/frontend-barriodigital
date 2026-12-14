@@ -333,13 +333,14 @@ describe('AuditEventsComponent', () => {
 
     expect(element().querySelector('table')).toBeNull();
     expect(element().querySelectorAll('.results__item').length).toBe(2);
-    const panel = element().querySelector<HTMLElement>('#audit-filters-panel')!;
-    expect(panel.hidden).toBe(true);
+    const collapse = element().querySelector<HTMLElement>('#audit-filters-panel')!.parentElement!;
+    expect(collapse.classList).not.toContain('filter-panel__collapse--open');
 
     const toggle = button('Filtros');
     expect(toggle.textContent).toContain('1');
+    expect(toggle.getAttribute('aria-controls')).toBe('audit-filters-panel');
     await click(toggle);
-    expect(panel.hidden).toBe(false);
+    expect(collapse.classList).toContain('filter-panel__collapse--open');
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
   });
 });

@@ -10,7 +10,7 @@ import { HOME_PAGE_SIZE } from '../home.constants';
 import { blockView, readyData } from '../home-block-view';
 import { HomeBlockComponent } from '../home-block/home-block.component';
 import { HomeRequestListComponent } from '../home-request-list/home-request-list.component';
-import { HomeStateComponent } from '../home-state/home-state.component';
+import { StateComponent } from '../../../shared/components/state/state.component';
 
 /** Orden de la bandeja: lo que lleva más tiempo esperando va primero (EP3-04, sección 7). */
 const QUEUE_SORT = 'createdAt,asc';
@@ -18,7 +18,7 @@ const QUEUE_SORT = 'createdAt,asc';
 /** Bandeja de staff en /inicio: los abiertos del responsable (`me`) o sin responsable (`none`). */
 @Component({
   selector: 'app-home-queue-block',
-  imports: [HomeBlockComponent, HomeRequestListComponent, HomeStateComponent, MatIcon, RouterLink],
+  imports: [HomeBlockComponent, HomeRequestListComponent, StateComponent, MatIcon, RouterLink],
   template: `
     <app-home-block
       [headingId]="headingId()"
@@ -32,14 +32,14 @@ const QUEUE_SORT = 'createdAt,asc';
     >
       <app-home-request-list [requests]="page()?.content ?? []" [now]="loadedAt()" />
       @if (assignee() === 'me') {
-        <app-home-state
+        <app-state variant="compact" [headingLevel]="null"
           homeBlockEmpty
           icon="inbox"
           heading="No tienes trámites asignados"
           message="Toma uno de los trámites sin asignar para atenderlo."
         />
       } @else {
-        <app-home-state
+        <app-state variant="compact" [headingLevel]="null"
           homeBlockEmpty
           icon="task_alt"
           tone="success"

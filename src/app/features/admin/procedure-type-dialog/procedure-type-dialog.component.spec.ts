@@ -309,6 +309,61 @@ describe('ProcedureTypeDialogComponent', () => {
     expect(toggle.getAttribute('aria-checked')).toBe('true');
   });
 
+  describe('desactivar un tipo activo', () => {
+    const active = { ...limited, active: true };
+    const confirmButton = () =>
+      Array.from(
+        overlay().querySelectorAll<HTMLButtonElement>('app-confirm-dialog button'),
+      ).find((item) => item.textContent?.trim() === 'Desactivar')!;
+
+    it('pide confirmación y guarda solo al confirmar', async () => {
+      await open({ mode: 'edit', procedure: active });
+      form().controls.active.setValue(false);
+      submit();
+      await host.whenStable();
+
+      expect(overlay().querySelector('app-confirm-dialog')?.textContent).toContain(
+        '¿Desactivar «Semáforo»?',
+      );
+      expect(service.updateProcedure).not.toHaveBeenCalled();
+
+      confirmButton().click();
+      await host.whenStable();
+      await new Promise((resolve) => setTimeout(resolve));
+      expect(service.updateProcedure).toHaveBeenCalledWith('semaforo', {
+        label: 'Semáforo',
+        active: false,
+        dailyQuota: 10,
+        slaBusinessDays: 5,
+      });
+    });
+
+    it('al cancelar no guarda y el formulario sigue editable', async () => {
+      await open({ mode: 'edit', procedure: active });
+      form().controls.active.setValue(false);
+      submit();
+      await host.whenStable();
+
+      Array.from(overlay().querySelectorAll<HTMLButtonElement>('app-confirm-dialog button'))
+        .find((item) => item.textContent?.trim() === 'Cancelar')!
+        .click();
+      await host.whenStable();
+      await new Promise((resolve) => setTimeout(resolve));
+      expect(overlay().querySelector('app-confirm-dialog')).toBeNull();
+      expect(service.updateProcedure).not.toHaveBeenCalled();
+      expect(form().enabled).toBe(true);
+    });
+
+    it('activar no pide confirmación', async () => {
+      await open({ mode: 'edit', procedure: limited });
+      form().controls.active.setValue(true);
+      submit();
+      await host.whenStable();
+      expect(overlay().querySelector('app-confirm-dialog')).toBeNull();
+      expect(service.updateProcedure).toHaveBeenCalled();
+    });
+  });
+
   describe('plazo de atención', () => {
     it('al crear parte en «Sin plazo» y envía el plazo si se define', async () => {
       await open();

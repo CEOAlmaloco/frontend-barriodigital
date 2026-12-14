@@ -16,10 +16,10 @@ import { MatIcon } from '@angular/material/icon';
 import { MatTooltip } from '@angular/material/tooltip';
 
 import { formatClock, formatCount } from '../../reports/report-format';
-import { ReportSkeletonComponent } from '../../reports/report-skeleton/report-skeleton.component';
+import { SkeletonComponent } from '../../../shared/components/skeleton/skeleton.component';
 import { RequestDatePipe } from '../../requests/request-date.pipe';
 import { BlockView } from '../home-block-view';
-import { HomeStateComponent } from '../home-state/home-state.component';
+import { StateComponent } from '../../../shared/components/state/state.component';
 
 /**
  * Bloque de /inicio: carga, falla y se actualiza por separado (EP3-04, sección 7). El contenido se proyecta
@@ -29,13 +29,13 @@ import { HomeStateComponent } from '../home-state/home-state.component';
 @Component({
   selector: 'app-home-block',
   imports: [
-    HomeStateComponent,
+    StateComponent,
     MatButton,
     MatIcon,
     MatIconButton,
     MatTooltip,
     NgTemplateOutlet,
-    ReportSkeletonComponent,
+    SkeletonComponent,
     RequestDatePipe,
   ],
   templateUrl: './home-block.component.html',

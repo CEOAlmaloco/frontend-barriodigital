@@ -29,13 +29,6 @@ $column-actions: 212px;
   max-width: $content-max-width-wide;
 }
 
-.requests__header {
-  display: flex;
-  flex-direction: column;
-  gap: $space-2;
-}
-
-.requests__subtitle,
 .requests__empty {
   color: var(--bd-text-muted);
 }
@@ -188,36 +181,6 @@ $column-actions: 212px;
   pointer-events: none;
 }
 
-.requests__empty-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: $space-3;
-  padding: $space-12 $space-6;
-  border-radius: $radius-base;
-  background-color: var(--bd-surface);
-  box-shadow: $shadow-elevated;
-  text-align: center;
-
-  mat-icon {
-    width: 40px;
-    height: 40px;
-    font-size: 40px;
-    color: var(--bd-text-muted);
-  }
-}
-
-.requests__empty-title {
-  color: var(--bd-text);
-  font-weight: $font-weight-medium;
-}
-
-.requests__empty-hint {
-  margin-top: -$space-2;
-  color: var(--bd-text-muted);
-  font-size: $font-body-sm;
-}
-
 // Debajo del tipo, en su propia línea
 .requests__folio {
   display: block;
@@ -238,10 +201,6 @@ $column-actions: 212px;
 }
 
 .requests__recovery--compact {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: $space-2;
   margin-bottom: $space-4;
 }
 
@@ -293,15 +252,9 @@ $column-actions: 212px;
   padding-block: $space-12;
 }
 
-// Mobile: tarjetas apiladas. Desde md: tabla
 .requests__table-wrapper {
-  display: none;
   max-width: 100%;
   overflow-x: auto;
-
-  @media (min-width: $breakpoint-md) {
-    display: block;
-  }
 }
 
 .requests__table {
@@ -359,17 +312,6 @@ $column-actions: 212px;
   }
 }
 
-// Las columnas de staff necesitan más ancho: tabla desde xl. Vecino conserva la tabla desde md.
-.requests__table-wrapper--staff {
-  @media (min-width: $breakpoint-md) {
-    display: none;
-  }
-
-  @media (min-width: $breakpoint-xl) {
-    display: block;
-  }
-}
-
 .requests__table--staff {
   table-layout: fixed;
 
@@ -401,10 +343,6 @@ $column-actions: 212px;
   margin: 0;
   padding: 0;
   list-style: none;
-
-  @media (min-width: $breakpoint-md) {
-    display: none;
-  }
 }
 
 .requests__cards--staff {
@@ -412,10 +350,6 @@ $column-actions: 212px;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
-  }
-
-  @media (min-width: $breakpoint-xl) {
-    display: none;
   }
 }
 
@@ -472,23 +406,18 @@ $column-actions: 212px;
 }
 
 .requests__sla-notice {
+  margin-bottom: $space-3;
+}
+
+.requests__map-placeholder {
   display: flex;
-  flex-wrap: wrap;
+  min-height: 160px;
   align-items: center;
-  gap: $space-1 $space-3;
-  margin: 0 0 $space-3;
-  padding: $space-1 $space-2 $space-1 $space-4;
-  border: $border-width solid var(--bd-container-border);
+  justify-content: center;
+  gap: $space-3;
+  border: $border-width dashed var(--bd-border-interactive);
   border-radius: $radius-base;
-  background-color: var(--bd-accent-container);
-
-  > mat-icon {
-    color: var(--bd-accent-text);
-  }
-
-  > span {
-    flex: 1 1 16rem;
-  }
+  color: var(--bd-text-muted);
 }
 
 .requests__fields {
