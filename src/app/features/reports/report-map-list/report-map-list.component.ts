@@ -5,6 +5,7 @@ import { RouterLink } from '@angular/router';
 import { RequestStatusBadgeComponent } from '../../requests/request-status-badge/request-status-badge.component';
 import { REQUEST_PAGE_SIZES } from '../../requests/request-list-query';
 import { MapPointView } from '../report-map/map-point-view';
+import { provideSpanishPaginator } from '../../../shared/i18n/spanish-paginator-intl';
 
 /**
  * Los mismos trámites del mapa en una tabla: la alternativa para recorrerlos con teclado o lector de pantalla.
@@ -15,6 +16,7 @@ import { MapPointView } from '../report-map/map-point-view';
   imports: [MatPaginator, RequestStatusBadgeComponent, RouterLink],
   templateUrl: './report-map-list.component.html',
   styleUrl: './report-map-list.component.scss',
+  providers: [provideSpanishPaginator()],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ReportMapListComponent {

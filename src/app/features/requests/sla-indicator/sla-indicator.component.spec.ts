@@ -40,7 +40,7 @@ describe('SlaIndicatorComponent', () => {
 
   it('"Sin plazo" es texto neutro y "No aplica" va sin ícono ni fecha', async () => {
     expect(await render({ status: 'SIN_PLAZO' })).toBe('Sin plazo');
-    expect(fixture.nativeElement.querySelector('.sla--plain')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.badge--plain')).not.toBeNull();
     expect(await render({ status: 'NO_APLICA', dueDate: '2026-11-06' })).toBe('No aplica');
     expect(fixture.nativeElement.querySelector('mat-icon')).toBeNull();
   });

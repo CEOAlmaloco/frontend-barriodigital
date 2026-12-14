@@ -1,8 +1,8 @@
 <main class="admin">
-  <header class="admin__header">
-    <h1>Administración</h1>
-    <p class="admin__subtitle">Catálogo de trámites de la plataforma.</p>
-  </header>
+  <app-page-header
+    heading="Administración"
+    description="Catálogo de trámites de la plataforma."
+  />
 
   <section class="admin-section" aria-labelledby="procedure-types-title">
     <div class="admin-section__head">
@@ -54,14 +54,13 @@
 
     @if (loadState() === 'error') {
       @if (hasCatalog()) {
-        <div class="admin-section__notice" role="alert">
-          <mat-icon aria-hidden="true">warning</mat-icon>
-          <span>{{ loadError() }}</span>
-          <button matButton="outlined" type="button" (click)="retry()">Reintentar</button>
-        </div>
+        <app-notice class="admin-section__notice">
+          {{ loadError() }}
+          <button noticeAction matButton type="button" (click)="retry()">Reintentar</button>
+        </app-notice>
       } @else {
         @let failure = loadFailure();
-        <app-admin-state
+        <app-state
           tone="error"
           [icon]="failure.icon"
           [heading]="failure.heading"
@@ -73,13 +72,13 @@
               Reintentar
             </button>
           }
-        </app-admin-state>
+        </app-state>
       }
     }
 
     @if (hasCatalog()) {
       @if (catalog().length === 0) {
-        <app-admin-state icon="category" heading="Todavía no hay tipos de trámite registrados" />
+        <app-state icon="category" heading="Todavía no hay tipos de trámite registrados" />
       } @else {
         <dl class="admin-ops-kpis" aria-label="Resumen del catálogo">
           <div
@@ -156,14 +155,14 @@
         </div>
 
         @if (visibleCatalog().length === 0) {
-          <app-admin-state
+          <app-state
             icon="search_off"
             heading="Ningún tipo coincide con la búsqueda o el filtro"
           >
             <button matButton="outlined" type="button" (click)="clearFilters()">
               Limpiar búsqueda y filtro
             </button>
-          </app-admin-state>
+          </app-state>
         } @else {
           <div class="admin-section__table">
             <table mat-table [dataSource]="visibleCatalog()" aria-label="Tipos de trámite">

@@ -1,14 +1,12 @@
 <main class="requests" [class.requests--wide]="isStaff()">
-  <header class="requests__header">
-    <h1>Trámites</h1>
-    <p class="requests__subtitle">
-      @if (isStaff()) {
-        Trámites ingresados por los vecinos de la comuna.
-      } @else {
-        Ingresa un nuevo trámite y revisa el estado de los tuyos.
-      }
-    </p>
-  </header>
+  <app-page-header
+    heading="Trámites"
+    [description]="
+      isStaff()
+        ? 'Trámites ingresados por los vecinos de la comuna.'
+        : 'Ingresa un nuevo trámite y revisa el estado de los tuyos.'
+    "
+  />
 
   @if (!isStaff()) {
     <section id="nuevo-tramite" class="requests__card" aria-labelledby="new-request-title">
@@ -24,9 +22,12 @@
         [attr.aria-busy]="isSubmitting()"
         novalidate
       >
+        <app-form-error-summary [errors]="formErrors()" />
+
         <mat-form-field>
           <mat-label>Tipo de trámite</mat-label>
           <mat-select
+            id="request-procedure-type"
             formControlName="procedureType"
             aria-describedby="catalog-form-feedback catalog-selection-feedback"
           >
@@ -62,13 +63,23 @@
 
         <mat-form-field>
           <mat-label>Descripción</mat-label>
-          <textarea matInput formControlName="description" rows="3"></textarea>
+          <textarea
+            matInput
+            id="request-description"
+            formControlName="description"
+            rows="3"
+          ></textarea>
           <mat-error>Describe el trámite.</mat-error>
         </mat-form-field>
 
         <mat-form-field>
           <mat-label>Dirección o ubicación</mat-label>
-          <input matInput formControlName="address" autocomplete="street-address" />
+          <input
+            matInput
+            id="request-address"
+            formControlName="address"
+            autocomplete="street-address"
+          />
           <mat-error>Indica la dirección o ubicación.</mat-error>
         </mat-form-field>
 
@@ -97,7 +108,7 @@
 
           <mat-form-field>
             <mat-label>Punto</mat-label>
-            <mat-select formControlName="locationMode">
+            <mat-select id="request-location-mode" formControlName="locationMode">
               <mat-option value="ninguno">Sin punto</mat-option>
               <mat-option value="gps">Usar mi ubicación</mat-option>
               <mat-option value="mapa">Marcar en el mapa</mat-option>
@@ -112,11 +123,23 @@
           }
 
           @if (locationForm.controls.locationMode.value === 'mapa') {
-            <app-request-location-map
-              [latitude]="locationForm.controls.latitude.value"
-              [longitude]="locationForm.controls.longitude.value"
-              (pointSelected)="placePoint($event)"
-            />
+            <!-- Leaflet se descarga solo si se elige marcar en el mapa -->
+            @defer (on immediate) {
+              <app-request-location-map
+                [latitude]="locationForm.controls.latitude.value"
+                [longitude]="locationForm.controls.longitude.value"
+                (pointSelected)="placePoint($event)"
+              />
+            } @placeholder {
+              <div class="requests__map-placeholder" role="status">
+                <mat-progress-spinner mode="indeterminate" [diameter]="32" aria-hidden="true" />
+                <span>Cargando el mapa…</span>
+              </div>
+            } @error {
+              <app-notice tone="error">
+                No pudimos cargar el mapa. Escribe las coordenadas o usa tu ubicación.
+              </app-notice>
+            }
           }
 
           @if (locationForm.controls.locationMode.value !== 'ninguno') {
@@ -273,8 +296,6 @@
       [class.requests__recovery--compact]="showResults()"
       [hidden]="!informationLoading() && !informationFailed()"
       [attr.aria-busy]="informationLoading()"
-      aria-live="polite"
-      aria-atomic="true"
     >
       @if (informationLoading()) {
         <mat-progress-spinner
@@ -283,67 +304,58 @@
           aria-label="Cargando información de trámites"
         />
       } @else if (informationFailed()) {
-        <p class="requests__error">
-          @if (statusChangeReloadFailed()) {
-            El cambio se guardó, pero no pudimos actualizar la lista.
-          } @else {
-            No pudimos cargar la información de trámites. Intenta nuevamente.
-          }
-        </p>
-        <button matButton type="button" (click)="retryFailedLoads()">Reintentar</button>
+        @if (showResults()) {
+          <app-notice>
+            {{ recoveryMessage() }}
+            <button noticeAction matButton type="button" (click)="retryFailedLoads()">
+              Reintentar
+            </button>
+          </app-notice>
+        } @else {
+          <app-state
+            variant="inset"
+            tone="error"
+            icon="cloud_off"
+            [heading]="recoveryMessage()"
+            message="Revisa tu conexión e inténtalo de nuevo."
+          >
+            <button matButton="filled" type="button" (click)="retryFailedLoads()">
+              <mat-icon aria-hidden="true">refresh</mat-icon>
+              Reintentar
+            </button>
+          </app-state>
+        }
       }
     </div>
 
     @if (showResults()) {
       <div class="requests__results" [class.requests__results--stale]="listState() === 'loading'">
         @if (requests().length === 0) {
-          <div class="requests__empty-state">
-            @if (query().contactDue && isNarrowed()) {
-              <mat-icon aria-hidden="true">search_off</mat-icon>
-              <p class="requests__empty-title">
-                No hay contactos pendientes con la búsqueda o los filtros actuales.
-              </p>
-              <button matButton="outlined" type="button" (click)="clearSearchAndFilters()">
-                Limpiar búsqueda y filtros
-              </button>
-            } @else if (query().contactDue) {
-              <mat-icon aria-hidden="true">event_available</mat-icon>
-              <p class="requests__empty-title">
-                No hay contactos pendientes{{
-                  query().assignee === 'me'
-                    ? ' entre tus asignados'
-                    : query().assignee === 'none'
-                      ? ' entre los trámites sin asignar'
-                      : ''
-                }}.
-              </p>
-              <button matButton="outlined" type="button" (click)="changeContactDue(false)">
-                Quitar filtro
-              </button>
-            } @else if (isNarrowed()) {
-              <mat-icon aria-hidden="true">search_off</mat-icon>
-              <p class="requests__empty-title">Ningún trámite coincide con la búsqueda o los filtros.</p>
-              <button matButton="outlined" type="button" (click)="clearSearchAndFilters()">
-                Limpiar búsqueda y filtros
-              </button>
-            } @else if (query().assignee === 'me') {
-              <mat-icon aria-hidden="true">assignment_ind</mat-icon>
-              <p class="requests__empty-title">No tienes trámites asignados.</p>
-              <p class="requests__empty-hint">Toma uno desde "Sin asignar" para empezar a atenderlo.</p>
-              <button matButton="outlined" type="button" (click)="changeQueue('none')">
-                Ver sin asignar
-              </button>
-            } @else if (query().assignee === 'none') {
-              <mat-icon aria-hidden="true">task_alt</mat-icon>
-              <p class="requests__empty-title">Todos los trámites tienen responsable.</p>
-            } @else if (isStaff()) {
-              <mat-icon aria-hidden="true">inbox</mat-icon>
-              <p class="requests__empty-title">Aún no hay trámites ingresados.</p>
-            } @else {
-              <mat-icon aria-hidden="true">inbox</mat-icon>
-              <p class="requests__empty-title">Aún no has ingresado trámites.</p>
+          @let empty = emptyState();
+          <app-state
+            class="requests__empty-state"
+            [icon]="empty.icon"
+            [heading]="empty.heading"
+            [message]="empty.message"
+          >
+            @switch (empty.action) {
+              @case ('clear') {
+                <button matButton="outlined" type="button" (click)="clearSearchAndFilters()">
+                  Limpiar búsqueda y filtros
+                </button>
+              }
+              @case ('contactDue') {
+                <button matButton="outlined" type="button" (click)="changeContactDue(false)">
+                  Quitar filtro
+                </button>
+              }
+              @case ('unassigned') {
+                <button matButton="outlined" type="button" (click)="changeQueue('none')">
+                  Ver sin asignar
+                </button>
+              }
             }
-          </div>
+          </app-state>
         } @else {
           <ng-template #requestType let-request>
             <a
@@ -471,176 +483,174 @@
           </ng-template>
 
           @if (isStaff() && sla().state === 'unavailable') {
-            <p class="requests__sla-notice" role="status">
-              <mat-icon aria-hidden="true">cloud_off</mat-icon>
-              <span>No se pudo consultar el estado de los plazos. El resto del listado está disponible.</span>
-              <button matButton type="button" (click)="loadSla()">
+            <app-notice class="requests__sla-notice" icon="cloud_off">
+              No se pudo consultar el estado de los plazos. El resto del listado está disponible.
+              <button noticeAction matButton type="button" (click)="loadSla()">
                 <mat-icon aria-hidden="true">refresh</mat-icon>
                 Reintentar
               </button>
-            </p>
+            </app-notice>
           }
 
-          <div
-            class="requests__table-wrapper"
-            [class.requests__table-wrapper--staff]="isStaff()"
-          >
-            <table
-              mat-table
-              matSort
-              matSortDisableClear
-              [matSortActive]="query().sort"
-              [matSortDirection]="query().direction"
-              (matSortChange)="changeSort($event)"
-              [dataSource]="requests()"
-              class="requests__table"
-              [class.requests__table--staff]="isStaff()"
-            >
-              <ng-container matColumnDef="tipo">
-                <th
-                  mat-header-cell
-                  *matHeaderCellDef
-                  mat-sort-header="folio"
-                  sortActionDescription="Ordenar por folio"
-                >
-                  Tipo
-                </th>
-                <td mat-cell *matCellDef="let request">
-                  <ng-container *ngTemplateOutlet="requestType; context: { $implicit: request }" />
-                </td>
-              </ng-container>
+          <app-responsive-list [breakpoint]="isStaff() ? 'xl' : 'md'">
+            <div responsiveTable class="requests__table-wrapper">
+              <table
+                mat-table
+                matSort
+                matSortDisableClear
+                [matSortActive]="query().sort"
+                [matSortDirection]="query().direction"
+                (matSortChange)="changeSort($event)"
+                [dataSource]="requests()"
+                class="requests__table"
+                [class.requests__table--staff]="isStaff()"
+              >
+                <ng-container matColumnDef="tipo">
+                  <th
+                    mat-header-cell
+                    *matHeaderCellDef
+                    mat-sort-header="folio"
+                    sortActionDescription="Ordenar por folio"
+                  >
+                    Tipo
+                  </th>
+                  <td mat-cell *matCellDef="let request">
+                    <ng-container *ngTemplateOutlet="requestType; context: { $implicit: request }" />
+                  </td>
+                </ng-container>
 
-              <ng-container matColumnDef="descripcion">
-                <th mat-header-cell *matHeaderCellDef>Descripción</th>
-                <td mat-cell *matCellDef="let request">
+                <ng-container matColumnDef="descripcion">
+                  <th mat-header-cell *matHeaderCellDef>Descripción</th>
+                  <td mat-cell *matCellDef="let request">
+                    <app-request-description
+                      [text]="request.description ?? ''"
+                      [requestName]="requestName(request)"
+                      (expand)="openDescription(request)"
+                    />
+                  </td>
+                </ng-container>
+
+                @if (isStaff()) {
+                  <ng-container matColumnDef="solicitante">
+                    <th mat-header-cell *matHeaderCellDef>Solicitante</th>
+                    <td mat-cell *matCellDef="let request">{{ getSolicitanteNombre(request) }}</td>
+                  </ng-container>
+
+                  <ng-container matColumnDef="responsable">
+                    <th mat-header-cell *matHeaderCellDef>Responsable</th>
+                    <td mat-cell *matCellDef="let request">
+                      <ng-container
+                        *ngTemplateOutlet="requestAssignee; context: { $implicit: request }"
+                      />
+                    </td>
+                  </ng-container>
+                }
+
+                <ng-container matColumnDef="estado">
+                  <th
+                    mat-header-cell
+                    *matHeaderCellDef
+                    mat-sort-header="status"
+                    sortActionDescription="Ordenar por estado"
+                  >
+                    {{ isStaff() ? 'Estado y plazo' : 'Estado' }}
+                  </th>
+                  <td mat-cell *matCellDef="let request">
+                    <ng-container *ngTemplateOutlet="requestState; context: { $implicit: request }" />
+                    @if (isStaff()) {
+                      <div class="requests__sla">
+                        <span class="cdk-visually-hidden">Plazo:</span>
+                        <ng-container *ngTemplateOutlet="requestSla; context: { $implicit: request }" />
+                      </div>
+                    }
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="fecha">
+                  <th
+                    mat-header-cell
+                    *matHeaderCellDef
+                    mat-sort-header="createdAt"
+                    sortActionDescription="Ordenar por fecha"
+                  >
+                    Fecha
+                  </th>
+                  <td mat-cell *matCellDef="let request">
+                    {{ request.createdAt | date: 'dd-MM-yyyy' }}
+                  </td>
+                </ng-container>
+
+                @if (canAct()) {
+                  <ng-container matColumnDef="acciones">
+                    <th mat-header-cell *matHeaderCellDef>Acciones</th>
+                    <td mat-cell *matCellDef="let request">
+                      <ng-container
+                        *ngTemplateOutlet="requestActions; context: { $implicit: request }"
+                      />
+                    </td>
+                  </ng-container>
+                }
+
+                <tr mat-header-row *matHeaderRowDef="columns()"></tr>
+                <tr mat-row *matRowDef="let row; columns: columns()" class="requests__row"></tr>
+              </table>
+            </div>
+
+            <ul responsiveCards class="requests__cards" [class.requests__cards--staff]="isStaff()">
+              @for (request of requests(); track request.id) {
+                <li class="requests__item">
+                  <div class="requests__item-head">
+                    <div class="requests__item-title">
+                      <ng-container *ngTemplateOutlet="requestType; context: { $implicit: request }" />
+                    </div>
+                    <ng-container *ngTemplateOutlet="requestState; context: { $implicit: request }" />
+                  </div>
+
                   <app-request-description
                     [text]="request.description ?? ''"
                     [requestName]="requestName(request)"
+                    [lines]="3"
                     (expand)="openDescription(request)"
                   />
-                </td>
-              </ng-container>
 
-              @if (isStaff()) {
-                <ng-container matColumnDef="solicitante">
-                  <th mat-header-cell *matHeaderCellDef>Solicitante</th>
-                  <td mat-cell *matCellDef="let request">{{ getSolicitanteNombre(request) }}</td>
-                </ng-container>
+                  <dl class="requests__fields">
+                    @if (isStaff()) {
+                      <div>
+                        <dt>Plazo</dt>
+                        <dd>
+                          <ng-container *ngTemplateOutlet="requestSla; context: { $implicit: request }" />
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>Solicitante</dt>
+                        <dd>{{ getSolicitanteNombre(request) }}</dd>
+                      </div>
+                      <div>
+                        <dt>Responsable</dt>
+                        <dd>
+                          <ng-container
+                            *ngTemplateOutlet="requestAssignee; context: { $implicit: request }"
+                          />
+                        </dd>
+                      </div>
+                    }
+                    <div>
+                      <dt>Fecha</dt>
+                      <dd>{{ request.createdAt | date: 'dd-MM-yyyy' }}</dd>
+                    </div>
+                  </dl>
 
-                <ng-container matColumnDef="responsable">
-                  <th mat-header-cell *matHeaderCellDef>Responsable</th>
-                  <td mat-cell *matCellDef="let request">
-                    <ng-container
-                      *ngTemplateOutlet="requestAssignee; context: { $implicit: request }"
-                    />
-                  </td>
-                </ng-container>
-              }
-
-              <ng-container matColumnDef="estado">
-                <th
-                  mat-header-cell
-                  *matHeaderCellDef
-                  mat-sort-header="status"
-                  sortActionDescription="Ordenar por estado"
-                >
-                  {{ isStaff() ? 'Estado y plazo' : 'Estado' }}
-                </th>
-                <td mat-cell *matCellDef="let request">
-                  <ng-container *ngTemplateOutlet="requestState; context: { $implicit: request }" />
-                  @if (isStaff()) {
-                    <div class="requests__sla">
-                      <span class="cdk-visually-hidden">Plazo:</span>
-                      <ng-container *ngTemplateOutlet="requestSla; context: { $implicit: request }" />
+                  @if (canAct()) {
+                    <div class="requests__item-actions">
+                      <ng-container
+                        *ngTemplateOutlet="requestActions; context: { $implicit: request }"
+                      />
                     </div>
                   }
-                </td>
-              </ng-container>
-
-              <ng-container matColumnDef="fecha">
-                <th
-                  mat-header-cell
-                  *matHeaderCellDef
-                  mat-sort-header="createdAt"
-                  sortActionDescription="Ordenar por fecha"
-                >
-                  Fecha
-                </th>
-                <td mat-cell *matCellDef="let request">
-                  {{ request.createdAt | date: 'dd-MM-yyyy' }}
-                </td>
-              </ng-container>
-
-              @if (canAct()) {
-                <ng-container matColumnDef="acciones">
-                  <th mat-header-cell *matHeaderCellDef>Acciones</th>
-                  <td mat-cell *matCellDef="let request">
-                    <ng-container
-                      *ngTemplateOutlet="requestActions; context: { $implicit: request }"
-                    />
-                  </td>
-                </ng-container>
+                </li>
               }
-
-              <tr mat-header-row *matHeaderRowDef="columns()"></tr>
-              <tr mat-row *matRowDef="let row; columns: columns()" class="requests__row"></tr>
-            </table>
-          </div>
-
-          <ul class="requests__cards" [class.requests__cards--staff]="isStaff()">
-            @for (request of requests(); track request.id) {
-              <li class="requests__item">
-                <div class="requests__item-head">
-                  <div class="requests__item-title">
-                    <ng-container *ngTemplateOutlet="requestType; context: { $implicit: request }" />
-                  </div>
-                  <ng-container *ngTemplateOutlet="requestState; context: { $implicit: request }" />
-                </div>
-
-                <app-request-description
-                  [text]="request.description ?? ''"
-                  [requestName]="requestName(request)"
-                  [lines]="3"
-                  (expand)="openDescription(request)"
-                />
-
-                <dl class="requests__fields">
-                  @if (isStaff()) {
-                    <div>
-                      <dt>Plazo</dt>
-                      <dd>
-                        <ng-container *ngTemplateOutlet="requestSla; context: { $implicit: request }" />
-                      </dd>
-                    </div>
-                    <div>
-                      <dt>Solicitante</dt>
-                      <dd>{{ getSolicitanteNombre(request) }}</dd>
-                    </div>
-                    <div>
-                      <dt>Responsable</dt>
-                      <dd>
-                        <ng-container
-                          *ngTemplateOutlet="requestAssignee; context: { $implicit: request }"
-                        />
-                      </dd>
-                    </div>
-                  }
-                  <div>
-                    <dt>Fecha</dt>
-                    <dd>{{ request.createdAt | date: 'dd-MM-yyyy' }}</dd>
-                  </div>
-                </dl>
-
-                @if (canAct()) {
-                  <div class="requests__item-actions">
-                    <ng-container
-                      *ngTemplateOutlet="requestActions; context: { $implicit: request }"
-                    />
-                  </div>
-                }
-              </li>
-            }
-          </ul>
+            </ul>
+          </app-responsive-list>
         }
       </div>
     }

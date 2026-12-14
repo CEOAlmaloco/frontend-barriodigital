@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 
 import { AuthService } from '../../core/auth/auth.service';
 import { CatalogService } from '../../core/catalog/catalog.service';
+import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
 import { Role } from '../../shared/models/role';
 import { HomeAdminComponent } from './home-admin/home-admin.component';
 import { HomeAuditorComponent } from './home-auditor/home-auditor.component';
@@ -15,6 +16,7 @@ import { HomeVecinoComponent } from './home-vecino/home-vecino.component';
 @Component({
   selector: 'app-home',
   imports: [
+    PageHeaderComponent,
     HomeAdminComponent,
     HomeAuditorComponent,
     HomeFuncionarioComponent,
@@ -22,12 +24,10 @@ import { HomeVecinoComponent } from './home-vecino/home-vecino.component';
   ],
   template: `
     <main class="home">
-      <header class="home__head">
-        <h1>Inicio</h1>
-        @if (accountName(); as name) {
-          <p class="home__greeting">Hola, {{ name }}.</p>
-        }
-      </header>
+      <app-page-header
+        heading="Inicio"
+        [description]="accountName() ? 'Hola, ' + accountName() + '.' : ''"
+      />
 
       @switch (role()) {
         @case (Role.Vecino) {

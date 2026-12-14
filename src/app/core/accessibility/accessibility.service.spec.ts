@@ -10,6 +10,7 @@ describe('AccessibilityService', () => {
     delete root.dataset['bdScale'];
     delete root.dataset['bdGrayscale'];
     delete root.dataset['bdFont'];
+    document.getElementById('bd-readable-font')?.remove();
     delete root.dataset['bdLinks'];
     delete root.dataset['bdMotion'];
     TestBed.resetTestingModule();
@@ -66,6 +67,21 @@ describe('AccessibilityService', () => {
     expect(service.preferences().grayscale).toBe(false);
     expect(localStorage.getItem('bd.accessibility')).toBeNull();
     expect(document.documentElement.dataset['bdGrayscale']).toBeUndefined();
+  });
+
+  it('descarga la fuente legible solo al activarla y una sola vez', () => {
+    const service = create();
+    const fontLinks = () => document.querySelectorAll('link#bd-readable-font');
+    expect(fontLinks()).toHaveLength(0);
+
+    service.toggleReadableFont();
+    expect(document.documentElement.dataset['bdFont']).toBe('on');
+    expect(fontLinks()).toHaveLength(1);
+    expect(fontLinks()[0].getAttribute('href')).toContain('family=Atkinson+Hyperlegible');
+
+    service.toggleReadableFont();
+    service.toggleReadableFont();
+    expect(fontLinks()).toHaveLength(1);
   });
 
   it('ignora un valor guardado que no es un modo de contraste', () => {

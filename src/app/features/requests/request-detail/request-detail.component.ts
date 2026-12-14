@@ -51,6 +51,8 @@ import {
   RequestGestionDialogResult,
 } from '../request-gestion-dialog/request-gestion-dialog.component';
 import { RequestDatePipe } from '../request-date.pipe';
+import { NoticeComponent } from '../../../shared/components/notice/notice.component';
+import { StateComponent } from '../../../shared/components/state/state.component';
 import { RequestDetailSkeletonComponent } from '../request-detail-skeleton/request-detail-skeleton.component';
 import { RequestDuplicatePanelComponent } from '../request-duplicate-panel/request-duplicate-panel.component';
 import { RequestLocationMapComponent } from '../request-location-map.component';
@@ -83,6 +85,7 @@ const NOTIFIED_STATUSES: readonly RequestStatus[] = [
     MatButton,
     MatIcon,
     MatIconButton,
+    NoticeComponent,
     RequestAttentionPanelComponent,
     RequestCommentFormComponent,
     RequestDetailSkeletonComponent,
@@ -94,6 +97,7 @@ const NOTIFIED_STATUSES: readonly RequestStatus[] = [
     RequestDatePipe,
     RequestTimelineComponent,
     RouterLink,
+    StateComponent,
   ],
   templateUrl: './request-detail.component.html',
   styleUrl: './request-detail.component.scss',

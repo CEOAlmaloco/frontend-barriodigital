@@ -13,7 +13,7 @@ import { HOME_PAGE_SIZE } from '../home.constants';
 import { BlockView, blockView, readyData } from '../home-block-view';
 import { HomeBlockComponent } from '../home-block/home-block.component';
 import { HomeRequestListComponent } from '../home-request-list/home-request-list.component';
-import { HomeStateComponent } from '../home-state/home-state.component';
+import { StateComponent } from '../../../shared/components/state/state.component';
 
 interface Stat {
   label: string;
@@ -32,7 +32,7 @@ interface Stat {
   imports: [
     HomeBlockComponent,
     HomeRequestListComponent,
-    HomeStateComponent,
+    StateComponent,
     MatButton,
     MatIcon,
     RouterLink,

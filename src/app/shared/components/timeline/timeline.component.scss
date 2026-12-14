@@ -1,0 +1,118 @@
+@use 'tokens' as *;
+
+$icon-size: 32px;
+$icon-glyph: 18px;
+
+:host {
+  display: block;
+}
+
+.timeline {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timeline__event {
+  position: relative;
+  display: grid;
+  grid-template-columns: $icon-size minmax(0, 1fr);
+  gap: $space-3;
+  padding-bottom: $space-4;
+
+  // Línea que une un evento con el siguiente
+  &::before {
+    position: absolute;
+    top: $icon-size + $space-1;
+    bottom: $space-1;
+    left: ($icon-size - $border-width-strong) * 0.5;
+    width: $border-width-strong;
+    background-color: var(--bd-border);
+    content: '';
+  }
+
+  &:last-child {
+    padding-bottom: 0;
+
+    &::before {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: timeline-enter $transition-entrance both;
+  }
+}
+
+.timeline__icon {
+  display: grid;
+  width: $icon-size;
+  height: $icon-size;
+  place-items: center;
+  border: $border-width solid var(--bd-container-border);
+  border-radius: 50%;
+  background-color: var(--bd-primary-container);
+  color: var(--bd-primary-dark);
+
+  mat-icon {
+    width: $icon-glyph;
+    height: $icon-glyph;
+    font-size: $icon-glyph;
+  }
+}
+
+.timeline__event--secondary .timeline__icon {
+  background-color: var(--bd-secondary-container);
+  color: var(--bd-secondary);
+}
+
+.timeline__event--accent .timeline__icon {
+  background-color: var(--bd-accent-container);
+  color: var(--bd-accent-text);
+}
+
+.timeline__event--error .timeline__icon {
+  background-color: var(--bd-error-container);
+  color: var(--bd-error);
+}
+
+.timeline__event--success .timeline__icon {
+  background-color: var(--bd-success-container);
+  color: var(--bd-success);
+}
+
+.timeline__event--neutral .timeline__icon {
+  border-color: var(--bd-border);
+  background-color: var(--bd-background);
+  color: var(--bd-text-muted);
+}
+
+.timeline__body {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: $space-1;
+  padding-top: $space-1;
+}
+
+.timeline__bone {
+  display: block;
+  width: 70%;
+  height: $space-4;
+  border-radius: $space-1;
+  background-color: var(--bd-border);
+  opacity: 0.6;
+
+  &--short {
+    width: 40%;
+  }
+}
+
+@keyframes timeline-enter {
+  from {
+    opacity: 0.4;
+    transform: translateY($space-1);
+  }
+}

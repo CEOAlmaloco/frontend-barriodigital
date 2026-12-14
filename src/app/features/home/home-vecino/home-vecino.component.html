@@ -23,14 +23,14 @@
   >
     <app-home-request-list [requests]="openPage()?.content ?? []" [citizen]="true" />
     @if (firstTime()) {
-      <app-home-state
+      <app-state variant="compact" [headingLevel]="null"
         homeBlockEmpty
         icon="inbox"
         heading="Aún no tienes trámites"
         message="Cuando ingreses uno, verás aquí su estado."
       />
     } @else {
-      <app-home-state
+      <app-state variant="compact" [headingLevel]="null"
         homeBlockEmpty
         icon="task_alt"
         tone="success"

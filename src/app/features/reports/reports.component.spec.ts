@@ -146,7 +146,7 @@ describe('ReportsComponent', () => {
     await open();
     expect(kpiCalls.map((c) => c.range)).toEqual(['last24h']);
     expect(topCalls.map((c) => c.range)).toEqual(['last24h']);
-    expect(element().querySelector('[aria-busy="true"] app-report-skeleton')).not.toBeNull();
+    expect(element().querySelector('[aria-busy="true"] app-skeleton')).not.toBeNull();
     expect(text()).not.toContain('Kafka');
 
     loadBoth();
@@ -307,7 +307,7 @@ describe('ReportsComponent', () => {
     expect(topCard).toContain(`Datos consultados a las ${firstConsult}`);
     expect(topCard).toContain('Bache en calle');
     expect(text('.toolbar__freshness')).toContain(`Consultado ${firstConsult}`);
-    expect(element().querySelector('.reports__kpis .reports__notice')).toBeNull();
+    expect(element().querySelector('.reports__kpis app-notice')).toBeNull();
     expect(announce).toHaveBeenCalledWith('No se pudieron actualizar los tipos más demandados.');
 
     // Espera creciente por fuente: indicadores siguen a 5 s, tipos esperan 10 s.
@@ -323,11 +323,11 @@ describe('ReportsComponent', () => {
     fail(kpiCalls.at(-1));
     fail(topCalls.at(-1));
 
-    const state = element().querySelector('.reports__state');
+    const state = element().querySelector('app-state');
     expect(state?.getAttribute('role')).toBe('alert');
-    expect(text('.reports__state')).toContain('Los reportes no están disponibles');
-    expect(text('.reports__state')).toContain('Se volverá a intentar automáticamente.');
-    expect(text('.reports__state')).not.toMatch(/funcion|normalidad/i);
+    expect(text('app-state[role="alert"]')).toContain('Los reportes no están disponibles');
+    expect(text('app-state[role="alert"]')).toContain('Se volverá a intentar automáticamente.');
+    expect(text('app-state[role="alert"]')).not.toMatch(/funcion|normalidad/i);
     expect(element().querySelector('app-report-toolbar')).not.toBeNull();
   });
 
@@ -335,7 +335,7 @@ describe('ReportsComponent', () => {
     await open();
     fail(kpiCalls.at(-1), 0);
     fail(topCalls.at(-1), 500);
-    expect(text('.reports__state')).toContain('No pudimos cargar los reportes');
+    expect(text('app-state[role="alert"]')).toContain('No pudimos cargar los reportes');
 
     button('Reintentar').click();
     expect(kpiCalls).toHaveLength(2);

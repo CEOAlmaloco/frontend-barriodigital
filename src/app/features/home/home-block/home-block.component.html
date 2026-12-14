@@ -60,17 +60,17 @@
     } @else if (failure(); as failure) {
       @switch (failure.kind) {
         @case ('unavailable') {
-          <app-home-state
+          <app-state variant="compact" [headingLevel]="null"
             icon="cloud_off"
             tone="error"
             heading="No disponible"
             [message]="'El servicio de ' + service() + ' no responde.'"
           >
             <ng-container *ngTemplateOutlet="retry" />
-          </app-home-state>
+          </app-state>
         }
         @case ('forbidden') {
-          <app-home-state
+          <app-state variant="compact" [headingLevel]="null"
             icon="lock"
             tone="error"
             heading="Sin acceso"
@@ -78,18 +78,18 @@
           />
         }
         @default {
-          <app-home-state
+          <app-state variant="compact" [headingLevel]="null"
             icon="wifi_off"
             tone="error"
             heading="No se pudo cargar"
             message="Revisa tu conexión e inténtalo de nuevo."
           >
             <ng-container *ngTemplateOutlet="retry" />
-          </app-home-state>
+          </app-state>
         }
       }
     } @else {
-      <app-report-skeleton class="block__skeleton" />
+      <app-skeleton class="block__skeleton" />
     }
   </div>
 

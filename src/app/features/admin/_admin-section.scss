@@ -103,31 +103,6 @@
   }
 }
 
-// Aviso informativo; con datos a la vista también avisa que no se pudieron actualizar
-.admin-section__notice {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: $space-2 $space-3;
-  margin: 0;
-  padding: $space-2 $space-3;
-  border: $border-width solid var(--bd-container-border);
-  border-radius: $radius-base;
-  background-color: var(--bd-accent-container);
-
-  mat-icon {
-    flex-shrink: 0;
-    width: 20px;
-    height: 20px;
-    color: var(--bd-accent-text);
-    font-size: 20px;
-  }
-
-  > span {
-    flex: 1 1 16rem;
-  }
-}
-
 // Grilla de indicadores: cada uno es un AdminKpiComponent
 .admin-ops-kpis {
   display: grid;

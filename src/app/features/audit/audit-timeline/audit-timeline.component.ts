@@ -28,6 +28,9 @@ import { Subject, catchError, map, of, switchMap, tap } from 'rxjs';
 
 import { AuditService } from '../../../core/audit/audit.service';
 import { AuditEvent } from '../../../shared/models/audit.model';
+import { StateComponent } from '../../../shared/components/state/state.component';
+import { TimelineComponent } from '../../../shared/components/timeline/timeline.component';
+import { FailureSubject, failureCopy } from '../../../shared/utils/failure-copy';
 import { Page } from '../../../shared/models/page.model';
 import { FailureKind, failureKind } from '../../../shared/utils/http-failure';
 import { RequestStatusBadgeComponent } from '../../requests/request-status-badge/request-status-badge.component';
@@ -48,8 +51,8 @@ import {
 import { AuditInterventionComponent } from '../audit-intervention/audit-intervention.component';
 import { AuditRawDataComponent } from '../audit-raw-data/audit-raw-data.component';
 import { AuditRefreshComponent } from '../audit-refresh/audit-refresh.component';
-import { AuditStateComponent } from '../audit-state/audit-state.component';
 import { chileDateTime } from '../audit-time';
+import { provideSpanishPaginator } from '../../../shared/i18n/spanish-paginator-intl';
 
 type TimelineState =
   | { status: 'idle' }
@@ -59,27 +62,11 @@ type TimelineState =
 
 type LoadResult = { page: Page<AuditEvent> } | { error: unknown };
 
-const TIMELINE_FAILURES: Readonly<
-  Record<FailureKind, { icon: string; heading: string; message: string; retry: boolean }>
-> = {
-  unavailable: {
-    icon: 'cloud_off',
-    heading: 'La auditoría no está disponible',
-    message: 'El servicio de auditoría no responde.',
-    retry: true,
-  },
-  forbidden: {
-    icon: 'lock',
-    heading: 'No tienes acceso a la auditoría',
-    message: 'Tu rol no permite consultar esta información.',
-    retry: false,
-  },
-  generic: {
-    icon: 'cloud_off',
-    heading: 'No pudimos cargar el historial',
-    message: 'Revisa tu conexión e inténtalo de nuevo.',
-    retry: true,
-  },
+const TIMELINE_SUBJECT: FailureSubject = {
+  unavailable: 'La auditoría no está disponible',
+  unavailableMessage: 'El servicio de auditoría no responde.',
+  forbidden: 'No tienes acceso a la auditoría',
+  generic: 'No pudimos cargar el historial',
 };
 
 function folioValidator(control: AbstractControl<string>): ValidationErrors | null {
@@ -99,7 +86,6 @@ function folioValidator(control: AbstractControl<string>): ValidationErrors | nu
     AuditInterventionComponent,
     AuditRawDataComponent,
     AuditRefreshComponent,
-    AuditStateComponent,
     MatButton,
     MatFormFieldModule,
     MatIconButton,
@@ -110,9 +96,12 @@ function folioValidator(control: AbstractControl<string>): ValidationErrors | nu
     ReactiveFormsModule,
     RequestStatusBadgeComponent,
     RouterLink,
+    StateComponent,
+    TimelineComponent,
   ],
   templateUrl: './audit-timeline.component.html',
   styleUrl: './audit-timeline.component.scss',
+  providers: [provideSpanishPaginator()],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AuditTimelineComponent {
@@ -137,13 +126,16 @@ export class AuditTimelineComponent {
   protected readonly views = computed<AuditEventView[]>(() =>
     (this.page()?.content ?? []).map(toAuditEventView),
   );
+  protected readonly entries = computed(() =>
+    this.views().map((view) => ({ id: view.event.eventId, icon: view.icon, tone: view.tone, view })),
+  );
   protected readonly failure = computed(() => {
     const state = this.state();
     return state.status === 'error' ? state.kind : null;
   });
   protected readonly failureText = computed(() => {
     const kind = this.failure();
-    return kind ? TIMELINE_FAILURES[kind] : null;
+    return kind ? failureCopy(kind, TIMELINE_SUBJECT) : null;
   });
   protected readonly loading = computed(() => this.state().status === 'loading');
 

@@ -184,6 +184,7 @@ describe('ReportMapComponent', () => {
       remove: { imports: [RequestsMapComponent] },
       add: { imports: [RequestsMapStubComponent] },
     });
+    await TestBed.compileComponents();
     harness = await RouterTestingHarness.create(target);
     fakeTimers();
     render();
@@ -199,7 +200,7 @@ describe('ReportMapComponent', () => {
     expect(calls).toHaveLength(1);
     expect(calls[0].query).toEqual({ range: 'last7d', status: [], procedureType: null });
     expect(element().querySelector('[aria-busy="true"] app-report-map-summary')).not.toBeNull();
-    expect(element().querySelectorAll('.summary__tile app-report-skeleton')).toHaveLength(3);
+    expect(element().querySelectorAll('.summary__tile app-skeleton')).toHaveLength(3);
 
     respond();
     loadCatalog();
@@ -258,7 +259,7 @@ describe('ReportMapComponent', () => {
     expect(calls.at(-1)!.query.status).toEqual(['EN_TERRENO']);
     expect(map().dataset['busy']).toBe('true');
     expect(map().dataset['points']).toBe('22');
-    expect(element().querySelectorAll('.summary__tile app-report-skeleton')).toHaveLength(3);
+    expect(element().querySelectorAll('.summary__tile app-skeleton')).toHaveLength(3);
 
     respond(response({ items: [mapPoint(1, { status: 'EN_TERRENO' })], withoutLocation: 0 }));
 
@@ -274,7 +275,7 @@ describe('ReportMapComponent', () => {
       response({ items: [mapPoint(1), mapPoint(2)], locatedTotal: 1234, withoutLocation: 6 }),
     );
 
-    expect(text('.map-page__notice')).toContain(
+    expect(text('app-notice')).toContain(
       'El mapa muestra los 2 trámites más recientes de 1.234 con ubicación.',
     );
     expect(tile('Con ubicación')).toBe('1.234 | 99,5% del total · 2 en el mapa');
@@ -326,8 +327,8 @@ describe('ReportMapComponent', () => {
     await open();
     fail(503);
 
-    expect(text('.map-page__state')).toContain('El mapa no está disponible');
-    expect(text('.map-page__state')).toContain('Se volverá a intentar automáticamente.');
+    expect(text('app-state')).toContain('El mapa no está disponible');
+    expect(text('app-state')).toContain('Se volverá a intentar automáticamente.');
     expect(element().querySelector('app-requests-map')).toBeNull();
 
     button('Reintentar')!.click();
@@ -341,7 +342,7 @@ describe('ReportMapComponent', () => {
     vi.advanceTimersByTime(MAP_POLL_INTERVAL_MS);
     fail(503);
 
-    expect(text('.map-page__notice')).toContain('No se pudo actualizar el mapa.');
+    expect(text('app-notice')).toContain('No se pudo actualizar el mapa.');
     expect(map().dataset['points']).toBe('22');
     expect(announce).toHaveBeenCalledWith('No se pudo actualizar el mapa.');
   });
@@ -380,7 +381,7 @@ describe('ReportMapComponent', () => {
     expect(catalogCalls).toHaveLength(2);
   });
 
-  it('la vista Lista muestra los mismos trámites con enlace al detalle y conserva el mapa montado', async () => {
+  it('la vista Lista muestra los mismos trámites con enlace al detalle sin descargar el mapa', async () => {
     await open('/reportes/mapa?view=list');
     respond();
     loadCatalog();
@@ -390,7 +391,20 @@ describe('ReportMapComponent', () => {
     expect(rows[0].querySelector('a')?.getAttribute('href')).toBe('/tramites/req-1');
     expect(rows[0].textContent).toContain('BD-2026-000001');
     expect(rows[0].textContent).toContain('En gestión');
-    expect(map().hidden).toBe(true);
+    expect(map()).toBeNull();
+    expect(element().querySelector('.map-page__map-placeholder')).toBeNull();
     expect(element().querySelector('mat-paginator')).not.toBeNull();
+  });
+
+  it('al pasar del mapa a la lista conserva el mapa montado y oculto', async () => {
+    await open();
+    respond();
+    loadCatalog();
+    expect(map().hidden).toBe(false);
+
+    await settle(() => void harness.navigateByUrl('/reportes/mapa?view=list'));
+
+    expect(element().querySelectorAll('app-report-map-list tbody tr')).toHaveLength(10);
+    expect(map().hidden).toBe(true);
   });
 });

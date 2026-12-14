@@ -26,9 +26,11 @@ import { CatalogService } from '../../core/catalog/catalog.service';
 import { ProcedureType } from '../../shared/models/procedure-type.model';
 import { FailureKind, failureKind } from '../../shared/utils/http-failure';
 import { businessDaysLabel } from '../requests/sla-format';
-import { adminFailureCopy } from './admin-failure';
+import { NoticeComponent } from '../../shared/components/notice/notice.component';
+import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
+import { StateComponent } from '../../shared/components/state/state.component';
+import { failureCopy } from '../../shared/utils/failure-copy';
 import { AdminKpiComponent } from './admin-kpi/admin-kpi.component';
-import { AdminStateComponent } from './admin-state/admin-state.component';
 import {
   ProcedureTypeDialogComponent,
   ProcedureTypeDialogData,
@@ -41,7 +43,9 @@ type CatalogFilter = 'todos' | 'activos' | 'inactivos';
   selector: 'app-admin',
   imports: [
     AdminKpiComponent,
-    AdminStateComponent,
+    NoticeComponent,
+    PageHeaderComponent,
+    StateComponent,
     MatButton,
     MatButtonToggle,
     MatButtonToggleGroup,
@@ -88,8 +92,10 @@ export class AdminComponent {
   protected readonly loadState = signal<'loading' | 'ready' | 'error'>('loading');
   private readonly failure = signal<FailureKind>('generic');
   protected readonly loadFailure = computed(() =>
-    adminFailureCopy(this.failure(), {
+    failureCopy(this.failure(), {
       unavailable: 'El catálogo no está disponible',
+      forbidden: 'No tienes acceso a esta sección',
+      forbiddenMessage: 'Tu rol no permite administrar esta información.',
       generic: 'No pudimos cargar los tipos de trámite',
     }),
   );

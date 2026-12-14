@@ -622,6 +622,36 @@ describe('RequestsComponent', () => {
     expect(element.querySelectorAll('mat-error').length).toBe(3);
   });
 
+  it('al enviar con errores resume los campos, recibe el foco y cada enlace lleva a su campo', async () => {
+    await render(Role.Vecino);
+    fixture.componentInstance['createForm'].controls.procedureType.setValue('otro');
+
+    submitButton()?.click();
+    await fixture.whenStable();
+
+    const summary = element.querySelector<HTMLElement>('app-form-error-summary [role="alert"]')!;
+    expect(summary.querySelector('h3')?.textContent?.trim()).toBe('Revisa 2 campos antes de enviar');
+    expect(document.activeElement).toBe(summary);
+    const links = [...summary.querySelectorAll('a')];
+    expect(links.map((link) => link.textContent?.trim())).toEqual([
+      'Describe el trámite.',
+      'Indica la dirección o ubicación.',
+    ]);
+
+    links[0].click();
+    expect(document.activeElement).toBe(element.querySelector('#request-description'));
+    expect(fixture.componentInstance['router'].url).not.toContain('#');
+
+    fixture.componentInstance['createForm'].setValue({
+      procedureType: 'otro',
+      description: 'Poste caído',
+      address: 'Calle 2',
+    });
+    submitButton()?.click();
+    await fixture.whenStable();
+    expect(element.querySelector('app-form-error-summary [role="alert"]')).toBeNull();
+  });
+
   it('crea el trámite, avisa con un snackbar y recarga el listado', async () => {
     await render(Role.Vecino);
     const openSnackBar = vi.spyOn(TestBed.inject(MatSnackBar), 'open');
@@ -1137,8 +1167,8 @@ describe('RequestsComponent', () => {
     const recovery = () => element.querySelector<HTMLElement>('.requests__recovery')!;
     const retry = () => recovery().querySelector<HTMLButtonElement>('button')!.click();
     const retryButtons = () =>
-      Array.from(element.querySelectorAll('button')).filter(
-        (button) => button.textContent?.trim() === 'Reintentar',
+      Array.from(element.querySelectorAll('button')).filter((button) =>
+        button.textContent?.trim().endsWith('Reintentar'),
       );
     const spinner = () => recovery().querySelector('mat-progress-spinner');
     const complete = <T>(subject: Subject<T>, value: T) => {
@@ -2298,7 +2328,7 @@ describe('RequestsComponent', () => {
         open: 'true',
         sort: 'createdAt,asc',
       });
-      expect(element.querySelector('.filters__count')?.textContent).toContain('1');
+      expect(element.querySelector('.filter-panel__count')?.textContent).toContain('1');
 
       // Un estado de la otra situación daría siempre una lista vacía: se limpia al elegir la situación
       const filters = fixture.componentInstance['filters'];
@@ -2442,7 +2472,7 @@ describe('RequestsComponent', () => {
       ];
       expect(buttons).toHaveLength(1);
       expect(buttons[0].getAttribute('aria-label')).toBe(
-        'Ver la descripción completa del trámite propio',
+        'Ver más de la descripción del trámite propio',
       );
       buttons[0].click();
       await fixture.whenStable();

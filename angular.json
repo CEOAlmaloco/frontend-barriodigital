@@ -23,7 +23,10 @@
             "browser": "src/main.ts",
             "tsConfig": "tsconfig.app.json",
             "inlineStyleLanguage": "scss",
-            "allowedCommonJsDependencies": ["leaflet", "leaflet.markercluster"],
+            "allowedCommonJsDependencies": [
+              "leaflet",
+              "leaflet.markercluster"
+            ],
             "assets": [
               {
                 "glob": "**/*",
@@ -46,8 +49,14 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "500kB",
-                  "maximumError": "1MB"
+                  "maximumWarning": "770kB",
+                  "maximumError": "800kB"
+                },
+                {
+                  "type": "bundle",
+                  "name": "requests-component",
+                  "maximumWarning": "140kB",
+                  "maximumError": "146kB"
                 },
                 {
                   "type": "anyComponentStyle",
@@ -62,11 +71,32 @@
                 {
                   "replace": "src/environments/environment.ts",
                   "with": "src/environments/environment.development.ts"
+                },
+                {
+                  "replace": "src/app/dev-routes.ts",
+                  "with": "src/app/dev-routes.development.ts"
                 }
               ],
               "optimization": false,
               "extractLicenses": false,
               "sourceMap": true
+            },
+            "e2e": {
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.e2e.ts"
+                },
+                {
+                  "replace": "src/app/core/auth/msal-config.ts",
+                  "with": "src/app/core/auth/msal-config.e2e.ts"
+                },
+                {
+                  "replace": "src/app/dev-routes.ts",
+                  "with": "src/app/dev-routes.development.ts"
+                }
+              ],
+              "outputHashing": "all"
             }
           },
           "defaultConfiguration": "production"
@@ -79,6 +109,9 @@
             },
             "development": {
               "buildTarget": "frontend-barriodigital:build:development"
+            },
+            "e2e": {
+              "buildTarget": "frontend-barriodigital:build:e2e"
             }
           },
           "defaultConfiguration": "development"

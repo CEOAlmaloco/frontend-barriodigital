@@ -1,7 +1,12 @@
 import { OverlayContainer } from '@angular/cdk/overlay';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, input, signal } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import {
+  ComponentFixture,
+  DeferBlockBehavior,
+  DeferBlockState,
+  TestBed,
+} from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
@@ -172,6 +177,8 @@ describe('RequestDetailComponent', () => {
 
     TestBed.configureTestingModule({
       imports: [RequestDetailComponent],
+      // El mapa se carga al entrar en pantalla y jsdom no tiene IntersectionObserver: cada prueba lo carga
+      deferBlockBehavior: DeferBlockBehavior.Manual,
       providers: [
         provideRouter([]),
         { provide: ActivatedRoute, useValue: { paramMap: params } },
@@ -395,6 +402,10 @@ describe('RequestDetailComponent', () => {
       expect(text()).toContain('Plazo de 5 días hábiles');
       expect(text()).toContain('Pitril');
       expect(text()).toContain('Poste con cinta amarilla');
+      expect(element.querySelector('.map-stub')).toBeNull();
+      expect(element.querySelector('.request-detail__map-placeholder')).not.toBeNull();
+      const [map] = await fixture.getDeferBlocks();
+      await map.render(DeferBlockState.Complete);
       expect(element.querySelector('.map-stub')).not.toBeNull();
       expect(element.querySelector('a[target="_blank"]')?.getAttribute('href')).toContain(
         'mlat=-37.91',

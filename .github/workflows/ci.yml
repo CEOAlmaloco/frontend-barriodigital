@@ -25,5 +25,36 @@ jobs:
       - run: npm ci
       - name: Unit tests
         run: npx ng test --watch=false
+      # Falla si se supera un presupuesto de tamaño de angular.json
       - name: Production build
         run: npm run build
+      - name: Sin sesión simulada ni páginas internas en producción
+        run: |
+          if grep -rlE "bd-e2e-fake-auth|Componentes \| BarrioDigital" dist/frontend-barriodigital/browser; then
+            echo "::error::El build de producción incluye código de las pruebas e2e"
+            exit 1
+          fi
+
+  e2e:
+    name: Accesibilidad y rendimiento
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - name: Build e2e
+        run: npm run build:e2e
+      - name: Instala Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Pruebas de accesibilidad y rendimiento
+        run: npx playwright test
+      - name: Guarda las trazas de las pruebas fallidas
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-trazas
+          path: test-results/
+          retention-days: 7

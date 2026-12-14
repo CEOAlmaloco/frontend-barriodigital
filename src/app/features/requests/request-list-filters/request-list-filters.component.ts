@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { MAT_DATE_LOCALE, provideNativeDateAdapter } from '@angular/material/core';
@@ -8,6 +8,7 @@ import { MatIcon } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 
+import { FilterPanelComponent } from '../../../shared/components/filter-panel/filter-panel.component';
 import { ProcedureType } from '../../../shared/models/procedure-type.model';
 import { RequestStatus } from '../../../shared/models/request.model';
 import { MUNICIPALITY_SINCE } from '../date-key';
@@ -33,6 +34,7 @@ export type RequestFiltersForm = FormGroup<{
 @Component({
   selector: 'app-request-list-filters',
   imports: [
+    FilterPanelComponent,
     MatButton,
     MatDatepickerModule,
     MatFormFieldModule,
@@ -61,7 +63,6 @@ export class RequestListFiltersComponent {
   readonly clearFilters = output<void>();
   readonly sortChange = output<string>();
 
-  protected readonly open = signal(false);
   protected readonly situations: readonly { value: RequestSituation; label: string }[] = [
     { value: '', label: 'Todos' },
     { value: 'true', label: 'Abiertos' },
@@ -80,10 +81,6 @@ export class RequestListFiltersComponent {
   /** Con una situación elegida, el estado ofrece solo los de esa situación. */
   protected statusesFor(situation: RequestSituation): readonly RequestStatus[] {
     return REQUEST_STATUSES.filter((status) => matchesSituation(status, situation));
-  }
-
-  protected toggle(): void {
-    this.open.update((open) => !open);
   }
 
   protected clearSearch(input: HTMLInputElement): void {

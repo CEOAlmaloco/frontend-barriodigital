@@ -141,7 +141,7 @@ describe('AuditTimelineComponent', () => {
     await open('/auditoria?view=timeline&folio=BD-2026-000412');
     await respond(calls[0], pageOf([created, rejected]));
 
-    const items = [...element().querySelectorAll('.timeline__item')];
+    const items = [...element().querySelectorAll('.timeline__event')];
     expect(items.length).toBe(2);
     expect(items[0].textContent).toContain('Ingreso del trámite');
     expect(items[0].textContent).toContain('10/11/2026 09:14:00');
@@ -173,7 +173,7 @@ describe('AuditTimelineComponent', () => {
     calls[0].subject.next(pageOf([rejected, rejected]));
     await settle();
 
-    expect(element().querySelectorAll('.timeline__item').length).toBe(1);
+    expect(element().querySelectorAll('.timeline__event').length).toBe(1);
     expect(text()).toContain('BD-2026-000412');
   });
 
@@ -190,7 +190,7 @@ describe('AuditTimelineComponent', () => {
     expect(calls.length).toBe(2);
     expect(calls[1].params).toEqual(calls[0].params);
     await respond(calls[1], pageOf([created, rejected]));
-    expect(element().querySelectorAll('.timeline__item').length).toBe(2);
+    expect(element().querySelectorAll('.timeline__event').length).toBe(2);
     expect(text()).toMatch(/Consultado \d{2}:\d{2}:\d{2}/);
   });
 
@@ -247,7 +247,7 @@ describe('AuditTimelineComponent', () => {
     await harness.navigateByUrl('/auditoria?view=timeline&folio=BD-2026-000412&page=1');
     await settle();
     expect(calls[1].params['page']).toBe('1');
-    expect(element().querySelectorAll('.timeline__item').length).toBe(1);
+    expect(element().querySelectorAll('.timeline__event').length).toBe(1);
     expect(element().querySelector('mat-progress-bar')).not.toBeNull();
   });
 });

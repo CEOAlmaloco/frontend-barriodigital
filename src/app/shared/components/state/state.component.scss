@@ -1,0 +1,124 @@
+@use 'tokens' as *;
+
+:host {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space-3;
+  padding: $space-12 $space-4;
+  text-align: center;
+}
+
+:host(.state--card) {
+  border: $border-width solid var(--bd-container-border);
+  border-radius: $radius-base;
+  background-color: var(--bd-surface);
+  box-shadow: $shadow-elevated;
+
+  @media (min-width: $breakpoint-md) {
+    padding-inline: $space-6;
+  }
+}
+
+:host(.state--compact) {
+  flex-direction: row;
+  align-items: flex-start;
+  padding: $space-4;
+  text-align: start;
+}
+
+.state__icon {
+  display: grid;
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+  place-items: center;
+  border: $border-width solid var(--bd-container-border);
+  border-radius: 50%;
+  background-color: var(--bd-background);
+  color: var(--bd-text-muted);
+
+  mat-icon {
+    width: 28px;
+    height: 28px;
+    font-size: 28px;
+  }
+}
+
+:host(.state--compact) .state__icon {
+  width: 40px;
+  height: 40px;
+
+  mat-icon {
+    width: 22px;
+    height: 22px;
+    font-size: 22px;
+  }
+}
+
+:host(.state--error) .state__icon {
+  background-color: var(--bd-error-container);
+  color: var(--bd-error);
+}
+
+:host(.state--success) .state__icon {
+  background-color: var(--bd-success-container);
+  color: var(--bd-success);
+}
+
+.state__body {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: $space-1;
+}
+
+:host(.state--compact) .state__body {
+  align-items: flex-start;
+  // Centra un título de una línea con el ícono
+  padding-block-start: $space-2;
+}
+
+// (0,3,0): gana a la escala global de párrafos y títulos
+:host .state__body .state__title {
+  margin: 0;
+  font-size: calc(#{$font-h3} * var(--bd-text-scale, 1));
+  font-weight: $font-weight-semibold;
+}
+
+:host .state__body h1.state__title {
+  font-size: calc(#{$font-h2} * var(--bd-text-scale, 1));
+
+  &:focus-visible {
+    outline: $border-width-strong solid var(--bd-primary-dark);
+    outline-offset: $space-1;
+  }
+}
+
+:host(.state--compact) .state__body .state__title {
+  font-size: calc(#{$font-body} * var(--bd-text-scale, 1));
+}
+
+.state__text {
+  max-width: 52ch;
+  margin: 0;
+  color: var(--bd-text-muted);
+}
+
+.state__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: $space-2;
+  margin-block-start: $space-2;
+
+  &:empty {
+    display: none;
+  }
+}
+
+:host(.state--compact) .state__actions {
+  justify-content: flex-start;
+  margin-block-start: 0;
+}

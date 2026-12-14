@@ -16,7 +16,10 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { MatSlideToggle } from '@angular/material/slide-toggle';
 
+import { Observable } from 'rxjs';
+
 import { CatalogService } from '../../../core/catalog/catalog.service';
+import { ConfirmService } from '../../../shared/components/confirm-dialog/confirm.service';
 import { InfoToggletipComponent } from '../../../shared/components/info-toggletip/info-toggletip.component';
 import { ProcedureType, UpdateProcedureType } from '../../../shared/models/procedure-type.model';
 
@@ -88,6 +91,7 @@ export class ProcedureTypeDialogComponent {
     MatDialogRef<ProcedureTypeDialogComponent, ProcedureTypeDialogResult>,
   );
   private readonly catalogService = inject(CatalogService);
+  private readonly confirmService = inject(ConfirmService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly formBuilder = inject(NonNullableFormBuilder);
   protected readonly data = inject<ProcedureTypeDialogData>(MAT_DIALOG_DATA);
@@ -191,7 +195,7 @@ export class ProcedureTypeDialogComponent {
       dailyQuota: unlimited ? null : dailyQuota,
       slaBusinessDays: noSla ? null : slaBusinessDays,
     };
-    const request =
+    const request = () =>
       this.data.mode === 'create'
         ? this.catalogService.createProcedure({
             value: value.trim(),
@@ -201,11 +205,29 @@ export class ProcedureTypeDialogComponent {
           })
         : this.catalogService.updateProcedure(this.initial!.value, update);
 
+    if (this.data.mode === 'edit' && this.initial?.active === true && !active) {
+      this.confirmService
+        .confirm({
+          title: `¿Desactivar «${update.label}»?`,
+          message: 'No se podrá elegir en trámites nuevos. Los existentes se conservan.',
+          confirmLabel: 'Desactivar',
+          destructive: true,
+        })
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe((confirmed) => {
+          if (confirmed) this.send(request);
+        });
+      return;
+    }
+    this.send(request);
+  }
+
+  private send(request: () => Observable<unknown>): void {
     this.isSubmitting.set(true);
     this.submitError.set(null);
     this.dialogRef.disableClose = true;
     this.form.disable({ emitEvent: false });
-    request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    request().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => this.dialogRef.close({ kind: 'saved', mode: this.data.mode }),
       error: (error: unknown) => {
         this.isSubmitting.set(false);

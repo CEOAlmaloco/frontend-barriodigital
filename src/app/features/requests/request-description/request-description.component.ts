@@ -12,7 +12,7 @@ import { TextClampDirective } from '../../../shared/directives/text-clamp.direct
       <button
         type="button"
         class="description__more"
-        [attr.aria-label]="'Ver la descripción completa del trámite ' + requestName()"
+        [attr.aria-label]="'Ver más de la descripción del trámite ' + requestName()"
         (click)="expand.emit()"
       >
         Ver más

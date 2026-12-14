@@ -16,7 +16,8 @@ import { HOME_PAGE_SIZE } from '../home.constants';
 import { blockView, readyData } from '../home-block-view';
 import { HomeBlockComponent } from '../home-block/home-block.component';
 import { HomeSlaListComponent } from '../home-sla-list/home-sla-list.component';
-import { HomeStateComponent } from '../home-state/home-state.component';
+import { StateComponent } from '../../../shared/components/state/state.component';
+import { provideSpanishPaginator } from '../../../shared/i18n/spanish-paginator-intl';
 
 /**
  * Plazos de report en /inicio. El listado de trámites no se filtra por plazo (EP3-07, sección 4), así que no hay
@@ -24,7 +25,7 @@ import { HomeStateComponent } from '../home-state/home-state.component';
  */
 @Component({
   selector: 'app-home-sla-block',
-  imports: [HomeBlockComponent, HomeSlaListComponent, HomeStateComponent, MatPaginator],
+  imports: [HomeBlockComponent, HomeSlaListComponent, StateComponent, MatPaginator],
   template: `
     <app-home-block
       [headingId]="headingId()"
@@ -44,7 +45,7 @@ import { HomeStateComponent } from '../home-state/home-state.component';
         [showAssignee]="showAssignee()"
         [now]="loadedAt()"
       />
-      <app-home-state homeBlockEmpty icon="task_alt" tone="success" [heading]="emptyHeading()" />
+      <app-state variant="compact" [headingLevel]="null" homeBlockEmpty icon="task_alt" tone="success" [heading]="emptyHeading()" />
       <mat-paginator
         homeBlockFooter
         class="sla-paginator"
@@ -60,6 +61,7 @@ import { HomeStateComponent } from '../home-state/home-state.component';
     </app-home-block>
   `,
   styleUrl: './home-sla-block.component.scss',
+  providers: [provideSpanishPaginator()],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HomeSlaBlockComponent implements OnInit {

@@ -129,7 +129,7 @@ describe('AdminComponent', () => {
     await render(() => throwError(() => new Error('sin red')));
     expect(text()).toContain('No pudimos cargar los tipos de trámite');
     expect(text()).toContain('Revisa tu conexión e inténtalo de nuevo.');
-    expect(element.querySelector('app-admin-state')?.getAttribute('role')).toBe('alert');
+    expect(element.querySelector('app-state')?.getAttribute('role')).toBe('alert');
     expect(refreshButton()).toBeNull();
     expect(button('Reintentar')).toBeTruthy();
     expect(button('Nuevo tipo')).toBeTruthy();
@@ -549,7 +549,7 @@ describe('AdminComponent', () => {
     ],
   ] as const)('sin datos y con %s explica la causa', async (status, heading, message, retry) => {
     await render(() => throwError(() => new HttpErrorResponse({ status })));
-    const state = element.querySelector('app-admin-state')!;
+    const state = element.querySelector('app-state')!;
     expect(state.querySelector('h3')?.textContent?.trim()).toBe(heading);
     expect(state.textContent).toContain(message);
     expect(Boolean(button('Reintentar'))).toBe(retry);
