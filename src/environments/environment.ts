@@ -9,7 +9,7 @@ export const environment = {
     apiScopeName: 'access_as_user'
   },
   // URL de la Api Gateway
-  bffBaseUrl: 'https://0yo277ntr8.execute-api.us-east-1.amazonaws.com',
+  bffBaseUrl: 'https://6wakcrp1ya.execute-api.us-east-1.amazonaws.com',
   supportEmail: 'soporte@barriodigital.example',
   session: {
     /** Minutos sin actividad antes de cerrar sesión del personal. */
